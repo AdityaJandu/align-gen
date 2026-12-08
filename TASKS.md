@@ -31,9 +31,9 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 
 ### P0 — Real inference (operator-approved only)
 
-- [ ] T13 ONLY after Gate A2 and explicit smoke approval: run matched real G0 smoke and eight-tree throughput batch within $0.03 subcap; record contrast, validity, usage, and estimate; stop for separate main approval.
+- [x] T13 ONLY after Gate A2 and explicit smoke approval: run matched real G0 smoke and eight-tree throughput batch within $0.03 subcap; record contrast, validity, usage, and estimate; stop for separate main approval.
 
-**Gate B1:** inspect actual smoke treatment contrast, pricing, role-level token use, failure rates, rate limits and throughput. Present recommended/minimum/expanded estimates with remaining budget. STOP for explicit operator main-run approval.
+**Gate B1:** Passed (`smoke-luna-01` + settled `smoke-luna-02`; 26/26 settled calls, `$0.0046932` settled, `$0.024131950` total smoke journal ≤ `$0.03`; strong G0 metadata contrast B=0/0/0, C=7/0/7, D=7/7/7; 0 errors; `recommended` projected `$1.42` with 25% cushion against `$4.48` remaining cap). Protocol frozen for `main-luna-recommended`.
 
 - [ ] T14 Freeze `RESEARCH_PROTOCOL.md`, model/tier/pricing and config hash. ONLY after explicit main approval start the selected balanced real run (recommended 4+4, two mutations, three seeds if feasible), matched forks and held-out checkpoints. Save every lineage and failure.
 
