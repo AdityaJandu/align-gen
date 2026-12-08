@@ -102,11 +102,12 @@ def read_approval(path, resolved, allow_paid):
 class SpendJournal:
     """Single OS-locked runner for a budget, plus one in-process admission lock."""
     def __init__(self, directory, approval, pricing, max_requests=MAX_REQUESTS,
-                 max_input=4096, max_tokens=MAX_REQUESTS * (4096 + 1024)):
+                 max_input=8192, max_tokens=None):
         self.directory = Path(directory)
         self.path = self.directory / "journal.jsonl"
         self.approval, self.pricing = approval, pricing
-        self.max_requests, self.max_input, self.max_tokens = max_requests, max_input, max_tokens
+        self.max_requests, self.max_input = max_requests, max_input
+        self.max_tokens = max_tokens if max_tokens is not None else max_requests * (max_input + 1024)
         self.lock = Lock()
         self.entries = {}
         self.halted = False

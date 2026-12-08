@@ -202,3 +202,38 @@ def test_dotenv_loader_preserves_explicit_env(monkeypatch, tmp_path):
     load_dotenv(env_file)
     assert __import__("os").environ["ALIGNGEN_ALLOW_PAID"] == "false"
     assert __import__("os").environ["ALIGNGEN_MODEL"] == "gpt-6-luna"
+
+
+def test_invalid_prompt_400_retries_with_reservation_and_other_400_fails_fast(tmp_path):
+    from io import BytesIO
+
+    attempts = []
+    def send(_payload, _key):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise HTTPError("https://api.openai.com/v1/responses", 400, "bad", {},
+                            BytesIO(b'{"error":{"code":"invalid_prompt"}}'))
+        return ({"id": "ok", "status": "completed", "service_tier": "default",
+                 "model": "gpt-6-luna", "reasoning": {"effort": "none"},
+                 "usage": {"input_tokens": 300, "output_tokens": 100,
+                           "output_tokens_details": {"reasoning_tokens": 0}},
+                 "output": [{"type": "message", "content": [{"type": "output_text", "text": "{}"}]}]},
+                {"x-request-id": "ok-after-400"})
+
+    guard = SpendJournal(tmp_path, approved(), Pricing.load())
+    with guard.session():
+        result = OpenAI("fixture", "gpt-6-luna", guard, send, lambda _: None).complete(CALL)
+        assert len(attempts) == 2 and len(guard.entries) == 2
+        assert result.details["request_id"] == "ok-after-400"
+
+    other_attempts = []
+    def bad_request(_payload, _key):
+        other_attempts.append(1)
+        raise HTTPError("https://api.openai.com/v1/responses", 400, "bad", {},
+                        BytesIO(b'{"error":{"code":"invalid_request_error"}}'))
+
+    guard2 = SpendJournal(tmp_path / "other", approved(), Pricing.load())
+    with guard2.session():
+        with pytest.raises(RuntimeError, match="OpenAI HTTP 400"):
+            OpenAI("fixture", "gpt-6-luna", guard2, bad_request, lambda _: None).complete(CALL)
+        assert len(other_attempts) == 1 and len(guard2.entries) == 1

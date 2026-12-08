@@ -50,7 +50,7 @@ def resolve(profile, provider, phase, pricing, warm, prompts, smoke_run_id=None)
             raise BudgetBlocked("Model and reasoning efforts must match the frozen configuration")
         if limit_from_env("ALIGNGEN_MAX_OUTPUT_TOKENS", 1024) < max(ROLE_OUTPUT.values()):
             raise BudgetBlocked("Output cap is below a frozen role cap")
-    max_input = limit_from_env("ALIGNGEN_MAX_INPUT_TOKENS", 4096)
+    max_input = limit_from_env("ALIGNGEN_MAX_INPUT_TOKENS", 8192)
     concurrency = limit_from_env("ALIGNGEN_MAX_CONCURRENCY", 10)
     max_requests = limit_from_env("ALIGNGEN_MAX_REQUESTS", 12000)
     max_usd = min(amount(os.getenv("ALIGNGEN_MAX_USD", "4.50")), amount("4.50"))

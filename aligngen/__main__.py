@@ -50,7 +50,7 @@ def estimate(args):
     smoke = read_json(run_path(args, args.smoke_run_id) / "smoke_report.json") if args.smoke_run_id else None
     if smoke and (smoke["data_kind"] != "real" or smoke["split"] != "dev"):
         raise ValueError("Only a real development smoke report may inform paid projections")
-    cap = int(os.getenv("ALIGNGEN_MAX_INPUT_TOKENS", "4096"))
+    cap = int(os.getenv("ALIGNGEN_MAX_INPUT_TOKENS", "8192"))
     spent = sum(amount(v) for v in smoke["spend_by_state_usd"].values()) if smoke else amount("0")
     profiles = {p.name: summary_price(p.call_counts(), pricing, cap, smoke)
                 for p in (PROFILES["pilot"], PROFILES["recommended"], PROFILES["expanded"])}

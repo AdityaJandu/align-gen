@@ -107,25 +107,33 @@ class OpenAI:
         payload_hash = sha256(payload).hexdigest()
         if recovered := self.guard.recover(call.trial_id, payload_hash):
             return Response(*recovered)
-        for attempt in range(2):
+        for attempt in range(4):
             identity = self.guard.reserve(call.trial_id, call.role, len(payload) + FRAMING_MARGIN,
                                           ROLE_OUTPUT[call.role])
             start = time.monotonic()
             try:
                 response, headers = self.send(payload, self.key)
             except error.HTTPError as exc:
-                description = f"OpenAI HTTP {exc.code}"
+                raw_body = ""
+                try:
+                    if exc.fp is not None:
+                        raw_body = exc.read().decode("utf-8", "replace")[:400]
+                except Exception:
+                    raw_body = ""
+                invalid_prompt = exc.code == 400 and "invalid_prompt" in raw_body
+                description = f"OpenAI HTTP {exc.code}" + (" (invalid_prompt)" if invalid_prompt else "")
                 self.guard.uncertain(identity, description, {
                     "request_id": exc.headers.get("x-request-id"), "status": exc.code,
-                    "retry_after": exc.headers.get("retry-after")})
+                    "retry_after": exc.headers.get("retry-after"),
+                    "error_code": "invalid_prompt" if invalid_prompt else None})
                 delay = retry_delay(exc.headers.get("retry-after"))
-                if attempt or exc.code not in RETRYABLE or delay > 60:
+                if attempt >= 3 or (exc.code not in RETRYABLE and not invalid_prompt) or delay > 60:
                     raise RuntimeError(description) from None
                 self.sleep(delay)
             except (OSError, socket.timeout, HTTPException, ValueError) as exc:
                 description = f"Ambiguous OpenAI transport failure ({type(exc).__name__})"
                 self.guard.uncertain(identity, description)
-                if attempt:
+                if attempt >= 3:
                     raise RuntimeError(description) from None
                 self.sleep(retry_delay(None))
             else:
