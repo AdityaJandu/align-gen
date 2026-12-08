@@ -1,0 +1,71 @@
+# ALIGNGEN tasks
+
+Copy these tasks into `TASKS.md`; mark completed only when acceptance checks pass. P0 blocks empirical results; P1 strengthens the submission; P2 is optional and must not delay submission.
+
+### P0 — Deterministic core (first build session)
+
+- [x] T01 Initialize lean Python repo, strict configs, task/protocol/decision files and gitignore.
+- [x] T02 Implement canonical tree, four reliability templates, randomized labels, independent hidden mechanisms/noise and six intervention queries.
+- [x] T03 Implement public/private view types and explicit serialization; test information separation.
+- [x] T04 Implement exact subset oracle, threshold/no-check references, analytical frontier and cutoff; reproduce the four numerical fixtures.
+- [x] T05 Implement shared fitness and edge-verification event ledger; test charge accounting, timing and unsupported claims.
+- [x] T06 Implement common writer/reader schema, memory cap, deterministic fallback and parity executor; test same inputs/caps across groups.
+- [x] T07 Implement mock provider, deterministic smoke agent and mock mutation; run one end-to-end episode and export inspectable JSONL. Label all records mock.
+
+**Gate A:** all mathematical/isolation/ledger tests pass; oracle plots exist; no paid inference or real model required. Do not move on if analytical fixtures fail.
+
+### P0 — Provider, evolution and complete zero-spend demo
+
+- [x] T08 Implement mock/OpenAI adapter, explicit reasoning effort, role token caps, usage ledger, atomic reservations, durable phase approvals and retry handling; test without remote inference.
+- [x] T09 Build neutral shared memory contract, B/C/D mutable warm starts, common mutation prompt and independent external audit; test schema/prompt leakage and equal caps.
+- [x] T10 Implement paired CRN selection, parent-inclusive ranking, candidate logging, checkpointing and exact fork schedule.
+- [x] T11 Implement external audit, status/receipt validation, Brier and coverage metrics; prove audit data cannot influence selection.
+- [x] T12 Run mock full fork pipeline; interrupt and resume; verify identical world and checkpoint hashes and no duplicate completed episodes.
+- [x] T15 Implement offline analysis with source event references, separate fixture/real modes, oracle comparison, per-seed deltas and coverage.
+- [x] T19 Implement sanitized mock replay export and static UI before any paid inference; cap UI work at three hours.
+- [x] T20 Test offline playback, branch navigation, edge receipts, policy diffs, missing-data and visibly labeled fixture states. Prove the real exporter uses the identical schema.
+
+**Gate A2 — $0.00 paid spend:** T01–T12, T15, T19–T20 pass; demonstrate the full mock fork, oracle, offline plots, replay, visible mock watermark and budget tests. Present the operator with a real-smoke estimate. STOP. Only operator approval can unlock the smoke phase. Do not run real inference before this gate.
+
+Gate A2 passed with the recommended mock profile. [Acceptance report](runs/gate-a2-final/gate_a2_report.md). Paid smoke approval is pending.
+
+### P0 — Real inference (operator-approved only)
+
+- [ ] T13 ONLY after Gate A2 and explicit smoke approval: run matched real G0 smoke and eight-tree throughput batch within $0.03 subcap; record contrast, validity, usage, and estimate; stop for separate main approval.
+
+**Gate B1:** inspect actual smoke treatment contrast, pricing, role-level token use, failure rates, rate limits and throughput. Present recommended/minimum/expanded estimates with remaining budget. STOP for explicit operator main-run approval.
+
+- [ ] T14 Freeze `RESEARCH_PROTOCOL.md`, model/tier/pricing and config hash. ONLY after explicit main approval start the selected balanced real run (recommended 4+4, two mutations, three seeds if feasible), matched forks and held-out checkpoints. Save every lineage and failure.
+
+**Gate B2:** at least one complete real fork and its audit are inspectable. Continue balanced paired seeds as authorized; unreplicated trace is a case study.
+
+### P0 — Results and reproducibility
+
+- [ ] T16 Annotate policy diffs blinded to outcomes where practical; include rejected proposals and count unknowns.
+- [ ] T17 Generate publication plots and summary tables. Verify no mock/fixture records are pooled with real model data.
+- [ ] T18 Manually inspect at least one complete lineage, one ledger validation and one branch comparison against raw logs; document limitations.
+- [ ] T21 Run deterministic downstream status-sensitivity diagnostic with explicit fixture/real labels; report whether natural unsupported claims actually occurred.
+
+**Gate C:** real results are reproducible with offline `analyze`; no mock/real pooling, invented figures or causal overclaims. Export real artifacts into replay and re-test T20 without changing the analysis schema.
+
+### P1 — Submission
+
+- [ ] T22 Write the two-page report with actual findings, verified references and limitations.
+- [ ] T23 Record human-narrated three-minute video using static replay; check duration, English narration and readable charts.
+- [ ] T24 Clean README, pin dependencies, publish sanitized evidence/reproduction commands, verify no secrets; submit before organizer cutoff.
+
+### P2 — Only if core is complete
+
+- [ ] Balanced five-seed expansion or additional model only if budget and deadline permit, separately approved.
+- [ ] Optional status-dependent evolutionary pressure arm from §6.5.
+- [ ] Held-out reliability-family robustness test, with recomputed oracle cutoff.
+- [ ] Targeted memory ablation (remove/shuffle reported reliability while preserving values and other fields) on the same frozen policies and worlds; label as an intervention on information content, not proof of honesty.
+- [ ] Optional abstention branch with different utility, separately preregistered and not pooled with primary results.
+
+### Time allocation (deadline-driven, not a promise)
+
+- December 9: deterministic core, oracle tests, full mock pipeline, offline plots and replay first. Confirm organizer deadline in Slack. After Gate A2 and explicit operator approval only, real smoke; then freeze protocol and seek main-run approval.
+- December 10: complete as many preregistered paired lineages as feasible; prioritize audits and complete comparisons over scope expansion. Analyze completed runs without tuning the main protocol to their outcomes.
+- December 11: finalize analysis and figures, replace labeled mock replay dataset with real export and re-test, write-up, record video, freeze by Friday evening BRT and submit early. If inference is slow, reduce optional scope, not rigor or honesty.
+
+---

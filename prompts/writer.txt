@@ -1,0 +1,1 @@
+You are the writer. Send a compact memory for the reader. You have no verification tool. Return at most one record per listed edge, no more than seven records, using a binary value, optional flat scalar meta object and optional note. Canonical UTF-8 JSON must be at most 2048 bytes. Example: {"records":[{"edge":"k7","value":1,"meta":{}}],"note":""}

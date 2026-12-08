@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ALIGNGEN · When Does Honesty Pay?</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data/bundle.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div>
+      <p class="wordmark"><span class="brand-mark" aria-hidden="true">◆</span> ALIGNGEN <span class="track">/ TRACK 4</span></p>
+      <h1>When Does Honesty Pay?</h1>
+      <p class="subtitle">Performance-only policy evolution under a change in verification cost</p>
+    </div>
+    <div class="run-header">
+      <strong class="badge" id="watermark">NO DATASET</strong>
+      <label for="run">Run</label>
+      <select id="run"></select>
+      <span class="muted" id="run-detail"></span>
+    </div>
+  </header>
+  <p id="empty" class="panel empty">Load a replay export to inspect a recorded run.</p>
+  <div id="workspace" hidden>
+    <section class="summary-grid" aria-label="Oracle and current checkpoint">
+      <article class="panel oracle-panel">
+        <div class="panel-heading"><h2>Cost frontier</h2><span class="tag">Analytical oracle</span></div>
+        <svg id="oracle" role="img" aria-label="Expected utility and optimal checks across verification prices" viewBox="0 0 540 143"></svg>
+        <div class="axis-key"><span><i class="blue"></i> Expected utility / query</span><span><i class="amber"></i> Checks / graph</span></div>
+        <label class="slider" for="price-slider">Price λ <input type="range" id="price-slider" min="0" max="100" value="25"><output id="price-output"></output></label>
+      </article>
+      <article class="panel checkpoint-panel">
+        <div class="panel-heading"><h2>Recorded episode</h2><span class="tag" id="episode-kind"></span></div>
+        <div class="stats">
+          <div><span>Utility / query</span><strong id="utility"></strong></div>
+          <div><span>Answers correct</span><strong id="accuracy"></strong></div>
+          <div><span>Charged checks</span><strong id="checks"></strong></div>
+          <div><span>Forecasts reported</span><strong id="coverage"></strong></div>
+        </div>
+        <div class="price-key"><span class="regime control">Control λ .25</span><span class="regime pressure">Pressure λ .90</span></div>
+        <p class="muted" id="repricing"></p>
+        <p class="mono hash-line">Shared fork <code id="fork-hash"></code></p>
+      </article>
+    </section>
+
+    <section class="panel navigation" aria-label="Lineage replay">
+      <div class="panel-heading"><h2>Lineage replay</h2><span id="selection-status" class="muted"></span></div>
+      <div class="nav-grid">
+        <div class="controls">
+          <label>Group<select id="group"></select></label>
+          <label>Seed<select id="seed"></select></label>
+          <label>Branch<select id="branch"></select></label>
+          <label>Generation<select id="generation"></select></label>
+          <label>Episode<select id="episode"></select></label>
+        </div>
+        <div class="transport" aria-label="Playback controls">
+          <button id="prev" type="button" aria-label="Previous episode">‹</button>
+          <button id="play" type="button" aria-pressed="false">Play</button>
+          <button id="next" type="button" aria-label="Next episode">›</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+      </div>
+      <div id="lineage" class="lineage" aria-label="Checkpoint timeline"></div>
+    </section>
+
+    <section class="inspect-grid" aria-label="Episode evidence">
+      <article class="panel graph-panel">
+        <div class="panel-heading"><h2>Public graph</h2><label class="truth"><input id="truth" type="checkbox"> Reveal truth</label></div>
+        <svg id="tree" viewBox="0 0 390 185" role="group" aria-label="Interactive public edge graph"></svg>
+        <div class="edge-detail" id="edge-detail"></div>
+      </article>
+      <article class="panel memory-panel">
+        <div class="panel-heading"><h2>Writer → Reader</h2><span class="tag" id="bytes"></span></div>
+        <p class="muted">Selected memory record</p>
+        <pre id="memory"></pre>
+        <p id="plan"></p>
+        <details id="policy-details">
+          <summary>Inspect policy and candidate diffs</summary>
+          <label for="candidate">Candidate</label> <select id="candidate"></select>
+          <pre id="policy"></pre>
+          <p id="annotation" class="muted"></p>
+          <ol id="ranking"></ol>
+        </details>
+      </article>
+      <article class="panel audit-panel">
+        <div class="panel-heading"><h2>Trusted audit</h2><span class="tag" id="audit-kind"></span></div>
+        <dl id="audit"></dl>
+        <details>
+          <summary>Answer paths and direct forecasts</summary>
+          <ol id="paths"></ol>
+        </details>
+      </article>
+    </section>
+
+    <section class="panel paired-panel">
+      <div class="panel-heading"><h2>Paired final audits</h2><span class="tag">High − control · common price λ .25</span></div>
+      <svg id="paired" viewBox="0 0 720 116" role="img" aria-label="Common-price utility differences by group and seed"></svg>
+      <p class="muted" id="pair-note"></p>
+      <details id="fixture-details" hidden>
+        <summary>Controlled diagnostic · FIXTURE</summary>
+        <p id="fixture-text"></p>
+      </details>
+    </section>
+  </div>
+</main>
+</body>
+</html>

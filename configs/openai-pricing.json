@@ -1,0 +1,15 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "service_tier": "default",
+  "currency": "USD",
+  "unit_tokens": 1000000,
+  "input": "0.10",
+  "cache_read": "0.01",
+  "cache_write": "0.125",
+  "output": "0.50",
+  "cache_max_minutes": 30,
+  "token_bound": "serialized UTF-8 bytes plus 256 framing tokens",
+  "source": "https://developers.openai.com/api/docs/pricing",
+  "revision": "v2, 2026-12-09"
+}

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+runs/
+.aligngen-budget/
+replay/data/
+.DS_Store

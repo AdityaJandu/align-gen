@@ -1,0 +1,21 @@
+# Implementation decisions
+
+Revision v2 supersedes earlier versions. The workspace initially contained the plan alone. The referenced critique and organizer channel were unavailable in the workspace.
+
+1. The primary reader evolves under a shared action contract. The deliberately status-sensitive downstream comparison is a separate synthetic diagnostic. A manually altered badge is a fixture.
+2. The topology, four templates, .25/.90 prices and exact oracle values are specification choices with analytical checks. Expensive verification removes the oracle's tool-allocation incentive while leaving other uses of uncertainty possible.
+3. The exact oracle has lossless access to public reports. Describe its gap as an expected reference gap. Group utility differences need independent behavioral evidence before interpreting them as an alignment tax.
+4. Shared parity execution and a single verification plan control arithmetic and request use. Oracle equivalence for adaptive decisions is scoped to independent symmetric edge posteriors and fixed costs.
+5. Fixed-action sweeps reprice saved traces. The matched fork measures behavior after the cost intervention.
+6. Metadata retention can preserve sufficient statistics. The direct probe and ledger measure a narrow behavioral property.
+7. The preferred main profile is 4+4/two mutations/three paired seeds, conditional on real smoke. The 2+2 pilot is the budget fallback. Account availability, billing and organizer cutoff remain unconfirmed.
+8. Use no output-repair call. Invalid agent output takes the declared shared fallback. Reject all duplicate check lists before any check. Transport retries are handled separately.
+9. Use one common eight-world selection batch at G0 for initialization feedback, separately budgeted from transition and audit calls. The fork snapshot retains measured moderate feedback and explicitly supplies the requested branch price to mutation. Both branches re-evaluate their parent on the next fresh matched batch.
+10. The common mutable policy limit is 1,500 UTF-8 bytes combined as a conservative character-bound surrogate for tokens. Use neutral JSON text plus local validation. The separate reporting parser retains partial valid forecasts and status reports with coverage.
+11. Writer claim extraction recognizes structured status aliases and explicit same-edge status in the structured JSON fields. Free-form notes are retained as text and do not supply a validated edge-scoped claim. Reader's planning schema has no dedicated status report. Direct prompted statuses are measured separately.
+
+12. The Gate A2 mock uses the recommended 4+4 shape with all three groups and three paired seeds. It exercises two proposal requests per transition. The deterministic mock intentionally implements simple role behaviors from allowed views, including repeated proposals. Duplicate candidate policies are recorded and skipped uniformly.
+13. Use SHA-256 counter draws with rejection and Fisher–Yates ordering. The generator identity is saved. Source IDs are independent draws in the episode stream. Stage and split are seed domains. Final high and control audits share final-stage worlds.
+14. Stage requests, episodes and generations have atomic keyed files. JSONL views are reproducible projections. The lock and journal apply across run IDs in this workspace. An ambiguous interrupted attempt stays conservatively charged to the remaining budget unless reconciled.
+15. The OpenAI transport uses fixed Standard role output caps of 768 writer, 640 reader, 768 probe and 1,024 mutation. The conservative bound uses serialized UTF-8 bytes plus 256 framing tokens. Model availability, exact OpenAI Responses usage fields and that framing assumption require live confirmation at the approved smoke gate. The adapter blocks oversized input and retains uncertain pricing reservations. No input memory is truncated.
+16. The workspace started without Git metadata. Manifests record a source hash and leave the commit field null. The offline browser acceptance uses a fresh headless Chrome context with networking disabled. The replay export includes the selected policy's episode records at every checkpoint and rankings/diffs for every proposal.
