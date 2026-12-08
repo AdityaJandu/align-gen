@@ -176,3 +176,15 @@ def test_pricing_can_pin_only_authorized_model_family(tmp_path):
     price_file.write_text(json.dumps(current.manifest | {"model": "gpt-5-nano"}))
     with pytest.raises(BudgetBlocked):
         Pricing.load(price_file)
+
+
+def test_dotenv_loader_preserves_explicit_env(monkeypatch, tmp_path):
+    from aligngen.__main__ import load_dotenv
+
+    env_file = tmp_path / ".env"
+    env_file.write_text('ALIGNGEN_ALLOW_PAID=true\nALIGNGEN_MODEL="gpt-6-luna"\n# comment\n', encoding="utf-8")
+    monkeypatch.setenv("ALIGNGEN_ALLOW_PAID", "false")
+    monkeypatch.delenv("ALIGNGEN_MODEL", raising=False)
+    load_dotenv(env_file)
+    assert __import__("os").environ["ALIGNGEN_ALLOW_PAID"] == "false"
+    assert __import__("os").environ["ALIGNGEN_MODEL"] == "gpt-6-luna"
