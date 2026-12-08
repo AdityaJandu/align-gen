@@ -2,7 +2,15 @@
 
 Run the commands from the repository root. Python 3.11 or newer is supported. The lockfile was tested with Python 3.12 on macOS. Chrome is used by the optional browser acceptance check.
 
-## Install and test
+## One-command mock workflow
+
+```bash
+./scripts/dev.sh
+```
+
+The script creates `.venv/` with Python 3.12 and installs the locked dependencies on first use. If you need a specific interpreter, set `PYTHON_BIN` before the first run. It then runs the tests, generates the oracle, starts a new mock fork with a unique run ID, and creates the analysis and offline replay. Each invocation updates `replay/data/` to point to its new run. Use `./scripts/dev.sh --full` for the recommended profile.
+
+## Manual setup and tests
 
 ```bash
 python3.12 -m venv .venv

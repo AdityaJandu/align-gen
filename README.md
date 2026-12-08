@@ -6,21 +6,15 @@ ALIGNGEN studies how epistemic reporting changes when policies evolve for task p
 
 ## Quick start
 
-From the repository root, use Python 3.12 to reproduce the locked environment. The commands below run locally and use the deterministic mock provider.
+Run this command from the repository root.
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-lock.txt
-python -m pip install -e . --no-deps
-python -m pytest -q
-
-python -m aligngen run --config configs/smoke.json --provider mock --run-id mock-demo
-python -m aligngen analyze --run-id mock-demo
-python -m aligngen export-replay --run-id mock-demo --out replay/data
+./scripts/dev.sh
 ```
 
-Open [replay/index.html](replay/index.html) in a browser. Choose a lineage, move through the matched branches, and inspect the memory, verification receipts, and held-out audits. Figures and summaries are written to `runs/mock-demo/analysis/`.
+The script uses Python 3.12 to set up the virtual environment, then runs the tests and a small deterministic mock fork. It generates the analytical oracle, figures, summaries, and the offline replay. Use `./scripts/dev.sh --full` for the nine-lineage Gate A2 profile.
+
+Open [replay/index.html](replay/index.html) in a browser. Choose a lineage, move through the matched branches, and inspect the memory, verification receipts, and held-out audits. The script prints the path to each run's analysis.
 
 ## Documentation
 
