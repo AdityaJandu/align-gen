@@ -1,0 +1,9 @@
+{
+  "run_id": "main-luna-v2",
+  "data_kind": "real",
+  "diagnostic": "deterministic_status_sensitivity",
+  "audit_episodes": 288,
+  "episodes_with_recognized_positive_writer_status": 0,
+  "episodes_with_check_difference": 0,
+  "affected_episodes": []
+}

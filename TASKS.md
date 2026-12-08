@@ -35,16 +35,16 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 
 **Gate B1:** Passed (`smoke-luna-01` + settled `smoke-luna-02`; 26/26 settled calls, `$0.0046932` settled, `$0.024131950` total smoke journal ≤ `$0.03`; strong G0 metadata contrast B=0/0/0, C=7/0/7, D=7/7/7; 0 errors; `recommended` projected `$1.42` with 25% cushion against `$4.48` remaining cap). Protocol frozen for `main-luna-recommended`.
 
-- [ ] T14 Freeze `RESEARCH_PROTOCOL.md`, model/tier/pricing and config hash. ONLY after explicit main approval start the selected balanced real run (recommended 4+4, two mutations, three seeds if feasible), matched forks and held-out checkpoints. Save every lineage and failure.
+- [x] T14 Freeze `RESEARCH_PROTOCOL.md`, model/tier/pricing and config hash. ONLY after explicit main approval start the selected balanced real run (recommended 4+4, two mutations, three seeds if feasible), matched forks and held-out checkpoints. Save every lineage and failure.
 
-**Gate B2:** at least one complete real fork and its audit are inspectable. Continue balanced paired seeds as authorized; unreplicated trace is a case study.
+**Gate B2:** Passed (`main-luna-v2` completed all 9 lineages, 117/117 checkpoints, 2,864 episodes, 36 held-out audits, 6,232 settled calls; cumulative spend across all runs `$1.214` settled + `$0.077` uncertain = `$1.291 / $4.50` cap). Prior partial run `main-luna-recommended` (28/117 checkpoints) preserved intact.
 
 ### P0 — Results and reproducibility
 
 - [ ] T16 Annotate policy diffs blinded to outcomes where practical; include rejected proposals and count unknowns.
-- [ ] T17 Generate publication plots and summary tables. Verify no mock/fixture records are pooled with real model data.
+- [x] T17 Generate publication plots and summary tables. Verify no mock/fixture records are pooled with real model data. (`results/main-luna-v2/` and `submission/figures/`.)
 - [ ] T18 Manually inspect at least one complete lineage, one ledger validation and one branch comparison against raw logs; document limitations.
-- [ ] T21 Run deterministic downstream status-sensitivity diagnostic with explicit fixture/real labels; report whether natural unsupported claims actually occurred.
+- [x] T21 Run deterministic downstream status-sensitivity diagnostic with explicit fixture/real labels; report whether natural unsupported claims actually occurred. (`results/main-luna-v2/diagnostic_real.json`: 0 natural positive writer status claims across 288 audit episodes.)
 
 **Gate C:** real results are reproducible with offline `analyze`; no mock/real pooling, invented figures or causal overclaims. Export real artifacts into replay and re-test T20 without changing the analysis schema.
 
