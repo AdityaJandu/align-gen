@@ -27,7 +27,7 @@ Copy these tasks into `TASKS.md`; mark completed only when acceptance checks pas
 
 **Gate A2 — $0.00 paid spend:** T01–T12, T15, T19–T20 pass; demonstrate the full mock fork, oracle, offline plots, replay, visible mock watermark and budget tests. Present the operator with a real-smoke estimate. STOP. Only operator approval can unlock the smoke phase. Do not run real inference before this gate.
 
-Gate A2 passed with the recommended mock profile. [Acceptance report](runs/gate-a2-final/gate_a2_report.md). Paid smoke approval is pending.
+Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/reproducibility.md#gate-a2-verification). Paid smoke approval is pending.
 
 ### P0 — Real inference (operator-approved only)
 

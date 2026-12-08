@@ -7,5 +7,6 @@ __pycache__/
 *.egg-info/
 runs/
 .aligngen-budget/
+.aligngen-approvals/
 replay/data/
 .DS_Store
