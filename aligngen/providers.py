@@ -66,7 +66,8 @@ def parse_usage(response):
         return None
     known = (set(raw) <= {"input_tokens", "output_tokens", "total_tokens",
                          "input_tokens_details", "output_tokens_details"}
-             and set(incoming) <= {"cached_tokens", "cache_write_tokens"}
+             and set(incoming) <= {"cached_tokens", "cache_write_tokens",
+                                   "cache_write_tokens_details"}
              and set(outgoing) <= {"reasoning_tokens"})
     total_in, output = raw.get("input_tokens"), raw.get("output_tokens")
     if not all(type(n) is int and n >= 0 for n in (total_in, output)):
@@ -75,13 +76,22 @@ def parse_usage(response):
         known = False
     # Short prompts cannot qualify for a pricing-relevant cache operation.
     default_cache = 0 if type(total_in) is int and 0 <= total_in < 1024 else None
+    cache_write = incoming.get("cache_write_tokens", default_cache)
+    if "cache_write_tokens_details" in incoming:
+        write_details = incoming["cache_write_tokens_details"]
+        if (not isinstance(write_details, dict)
+            or not set(write_details) <= {"ttl_30m_tokens", "ttl_12h_tokens"}
+            or any(type(v) is not int or v < 0 for v in write_details.values())
+            or write_details.get("ttl_12h_tokens", 0) != 0
+            or (type(cache_write) is int and write_details.get("ttl_30m_tokens", 0) != cache_write)):
+            known = False
     reasoning = outgoing.get("reasoning_tokens")
     if reasoning is not None and (type(reasoning) is not int or type(output) is not int
                                   or not 0 <= reasoning <= output):
         known = False
     return {"input": total_in, "output": output,
             "cache_read": incoming.get("cached_tokens", default_cache),
-            "cache_write": incoming.get("cache_write_tokens", default_cache),
+            "cache_write": cache_write,
             "reasoning": reasoning, "billing_fields_recognized": known}
 
 

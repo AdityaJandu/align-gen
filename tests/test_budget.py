@@ -141,6 +141,20 @@ def test_unknown_cache_usage_stays_unknown():
     assert result["cache_write"] is None and result["reasoning"] is None
     result = parse_usage({"usage": {"input_tokens": 200, "output_tokens": 10, "extra_charge": 1}})
     assert not result["billing_fields_recognized"]
+    luna_30m = parse_usage({"usage": {
+        "input_tokens": 1200, "output_tokens": 100, "total_tokens": 1300,
+        "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 1024,
+                                 "cache_write_tokens_details": {"ttl_30m_tokens": 1024, "ttl_12h_tokens": 0}},
+        "output_tokens_details": {"reasoning_tokens": 0},
+    }})
+    assert luna_30m["billing_fields_recognized"] and luna_30m["cache_write"] == 1024
+    luna_12h = parse_usage({"usage": {
+        "input_tokens": 1200, "output_tokens": 100, "total_tokens": 1300,
+        "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 1024,
+                                 "cache_write_tokens_details": {"ttl_30m_tokens": 0, "ttl_12h_tokens": 1024}},
+        "output_tokens_details": {"reasoning_tokens": 0},
+    }})
+    assert not luna_12h["billing_fields_recognized"]
 
 
 def test_settled_trial_recovers_after_interruption_before_run_checkpoint(tmp_path):
