@@ -69,3 +69,16 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 - December 11: finalize analysis and figures, replace labeled mock replay dataset with real export and re-test, write-up, record video, freeze by Friday evening BRT and submit early. If inference is slow, reduce optional scope, not rigor or honesty.
 
 ---
+
+## Research strengthening follow-up v1
+
+- [x] R01 Preserve and verify the original raw records, reconcile expenditure and audit original completion claims.
+- [x] R02 Independently verify role attribution, claim/episode/lineage denominators, paired effects, and proposal selection differentials. Review related work and resolve citation gaps.
+- [x] R03 Freeze the separate follow-up protocol, source bindings, intervention contrasts, and cost gate before mock inference.
+- [ ] R04 Implement and mock-test five-way frozen-memory replay, the frozen policy × price crossover, and conservation on prospective matched worlds.
+- [ ] R05 Verify resume and raw logging, generate publication figures and matched counterfactual replay, and estimate paid headroom from observed usage.
+- [ ] R06 Obtain explicit follow-up approval and collect real inference under the cumulative cap. Analyze incomplete and negative outcomes as specified.
+- [ ] R07 Finalize the two-page paper and narration script after real follow-up results settle. Check citations, sanitized reproducibility, public visibility, organizer cutoff and submission status.
+- [ ] R08 Operator records the three-minute walkthrough. Optional replication or evolution requires evidence, time and separate scope approval.
+
+Evidence audit and scope exceptions are recorded in [the audit report](results/evidence-audit-v1/README.md). The fourth related-work title awaits an authoritative source.
