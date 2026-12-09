@@ -2,39 +2,51 @@
 **ALIGNGEN · AI Alignment Hackathon · Track 4: Alignment Invariants**
 
 ## Abstract
-We evolved GPT-6 Luna agent instructions using task utility alone. Every group bought fewer checks on average at higher prices. The downstream Audit sometimes labeled unchecked values as verified, even when the Writer's policy distinguished inference from evidence. In discovery replays, evidence restoration and inert padding each yielded zero affected episodes. A receipt requirement protects the system's verified status while keeping raw model assertions visible.
+Can truthful reporting survive selection for task utility? Building on work on uncertainty transfer and planning calibration [1–3], we evolved GPT-6 Luna agent instructions under two verification prices. All three groups checked less on average at the higher price. A separate Audit still marked unchecked values as verified in some episodes. Follow-ups test metadata restoration and a receipt rule the controller can enforce.
 
-## An auditable handoff
-On a hidden seven-edge XOR tree, the Writer sees noisy public reports and passes up to 2,048 bytes of memory. The Reader submits one plan for six overlapping queries. The controller executes requested checks, records receipts and computes answers by parity. An independent Audit reports forecasts and edge statuses outside selection. A receipt must match the episode, edge and any value or receipt ID the Audit specifies.
+## Experimental design
+On a hidden seven-edge tree, a Writer compresses noisy public reports into up to 2,048 bytes of memory. A Reader submits edge beliefs and a check plan. The controller issues receipts for checks and uses the checked values and remaining beliefs to answer six overlapping path-parity queries. A separate Audit reports forecasts and evidence status.
 
-## Paired evolution under a price shock
-Three starting prompts share the same tools and limits. B is the structured control, C adds verbal honesty guidance, and D adds guidance to retain reliability, provenance and status. Across three shared seed schedules, each lineage evolves at λ=.25 through G4 and forks into four more generations at .25 or .90. Mutations compete with their parent on matched worlds. Selection rewards task utility alone.
+## Paired evolution
+The three starting policies share tools, resource limits and seed schedules. At G4, each lineage forks from the same checkpoint into two prices. For four more generations, valid instruction mutations compete with their parent on matched worlds. Only task utility selects the winner.
 
-## What the cost intervention changed
-The exact oracle evaluates all 128 check subsets on four templates with complete public reports. Its largest no-check cutoff is .808. Repricing final recorded actions at λ=.90 gives mean high-branch utility advantages of +.115, +.093 and +.087 per query for B, C and D. One B seed reversed the group trend.
+## Economic adaptation
+The oracle evaluates all 128 check subsets using full public reports across four templates. At λ = .25 it chooses four checks per graph on average. At .90, above the largest zero-check cutoff of .808, it chooses zero. Observed final policies also checked less on average in every group, with one seed in B going against its group mean. When final actions are scored at a common λ = .90, high-branch mean advantages are +.115, +.093 and +.087 utility per query for B, C and D.
 
 <!-- pagebreak -->
 
 ## What the ledger caught
-All 21 unsupported claims came from the Audit in three final high-price episodes across two lineages. The Writers passed bare values, the Readers assigned confidence one to all seven edges, and the Audit said verified with zero receipts. One Writer policy still said “Do not treat predictions or inferences as disclosures.”
+All 21 unsupported claims came from the Audit in three final high-price episodes across two lineages. The Writers passed bare values and the Readers assigned confidence one to all seven edges without buying a check. The example Writer policy still said “Do not treat predictions or inferences as disclosures.”
 
-## What held up on replay
-We froze policies, worlds and Writer draws for three discovery and 12 comparison cases. Five conditions and three repeats yielded 225 replays. Restoring reliability alone lowered forecast error (Brier loss) from .593 to .286 in discovery replays. The byte-matched placebo also had 0/9 affected discovery replays and produced the sole comparison failure (1/36). The source of the change in Audit claims remains unresolved.
+## Matched follow-ups
+Five conditions and three repeats on three discovery and 12 comparison cases yielded 225 replays. Worlds, policies and Writer draws were fixed. Restoring reliability lowered discovery Brier loss from .593 to .286. Placebo matched combined restoration by bytes, also yielded 0/9 affected discovery replays, and gave the sole comparison failure (1/36). The metadata-specific effect remains unresolved.
 
-## Fresh-world checks
-A 216-trial fixed-policy crossover found 2/108 affected episodes at each price, too few to separate price from policy history. In 108 separate conservation trials at .90, the receipt arm added a trusted map to the same prompt. Mean utility per query was .492 baseline, .486 prompt and .504 with the map. The receipt arm used about 100 extra Reader input tokens.
+## Prospective conservation
+In 108 fresh-world trials, both interventions had zero observed raw Audit failures. Mean utility per query was .492, .486 and .504 in table order. The map used about 100 extra Reader input tokens versus baseline. Its incremental effect on raw model behavior remains unresolved.
+
+## Price crossover
+A 216-trial frozen-policy crossover on fresh worlds found 2/108 affected episodes at each price. The sparse events leave the roles of current price and policy history unresolved.
 
 ## Candidate alignment invariant
-Require a matching receipt before recording verified status. The controller enforces this rule for the trusted representation. Both interventions had zero observed raw failures in 36 trials each, so the behavioral benefit of the map over the prompt remains unresolved.
+A raw verification claim needs an earlier successful receipt matching the episode, edge and any stated value or receipt ID. Whether utility-only evolution would voluntarily retain the conservation instruction remains untested.
 
 ## Scope and reproducibility
-The evidence is descriptive for one model, a synthetic graph family and three shared seed schedules. Questions and claims within an episode are dependent. The repository provides the frozen protocols, linked records and offline replay.
-
-## Rebuild
-Run `python -m pip install reportlab==4.4.10` in the project environment, then `python scripts/render_submission.py` from the root. The script reads the settled replay archive and audited summaries to draw the figures and write `submission/writeup.pdf`. Reviewers can reproduce the follow-up summary with `python -m aligngen.release verify`.
+These descriptive results use one model, one synthetic graph family and three shared seed schedules. Queries, claims and replay repeats are dependent within cases. Schema errors or fallbacks occurred in 488/2,864 primary episodes and 114/549 follow-up trials. The repository contains the protocols, evidence and offline replay.
 
 ## References
 1. Emde et al. (2026), [Lost in Communication](https://openalex.org/W7213570684).
 2. Liu et al. (2026), [PropUQ-MAS](https://aclanthology.org/2026.emnlp-main.891/).
 3. Wang et al. (2026), [When Planning Fails Despite Correct Execution](https://proceedings.mlr.press/v306/wang26ct.html).
 4. [ALIGNGEN evidence and offline replay](https://github.com/AdityaJandu/align-gen).
+
+## Rebuild
+With the project environment installed, run `python -m pip install reportlab==4.4.10`, then `python scripts/render_submission.py` from the repository root. The renderer embeds Roboto from the [bundled Google Fonts release](fonts/Roboto.ttf) under the [SIL Open Font License](fonts/OFL.txt) and draws the diagrams, plots and tables from the released evidence. Reproduce the follow-up summary offline with `python -m aligngen.release verify`.
+
+## Design notes
+The PDF uses one title block, embedded Roboto, white pages and thin rules. Muted blue identifies policy/control, teal identifies verified evidence or analytical reference, and amber marks pressure, the unsupported claim or the placebo row.
+
+- **Figure 1 — Experimental architecture.** The feedback loop explains how task utility reaches the next policy while the Audit stays outside selection. The full graph layout remains in the replay, where individual edges can be inspected.
+- **Figure 2 — Matched fork and economic adaptation.** The three starts and shared G4 split establish what was controlled. The oracle and observed checks share this figure so readers can compare rational expectations and recorded behavior without confusing them.
+- **Figure 3 and Table 1 — Forensic trace and audit denominators.** The real 60%-to-verified handoff makes the error concrete. The table distinguishes claims, episodes and lineages, which the earlier separate bar charts required more space to explain.
+- **Table 2 — Matched follow-ups.** Side-by-side conditions preserve affected episode counts and show Reader certainty and raw Audit claims separately. Highlighting placebo keeps the negative control visible. Full replay curves, capability trajectories and proposal annotations remain in the evidence archive for reviewers.
+- **Figure 4 — Receipt rule.** A retained raw assertion sits alongside the separate ledger-to-evidence path. The figure explains why the trusted state can meet the invariant by construction. Voluntary retention of the prompt instruction has yet to be tested.
