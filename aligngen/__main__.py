@@ -94,6 +94,7 @@ def parser():
         if name == "export-replay":
             command.add_argument("--out", type=Path, required=True)
             command.add_argument("--include-run", action="append", default=[])
+            command.add_argument("--counterfactual", type=Path)
     return root
 
 
@@ -125,7 +126,7 @@ def main():
             print(analyze(run_path(args, args.run_id), args.annotations))
         elif args.command == "export-replay":
             paths = [run_path(args, value) for value in (args.run_id, *args.include_run)]
-            print(export_replay(paths, args.out))
+            print(export_replay(paths, args.out, args.counterfactual))
         elif args.command == "estimate":
             print(json.dumps(estimate(args), indent=2))
         elif args.command == "doctor":

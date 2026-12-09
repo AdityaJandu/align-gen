@@ -39,6 +39,7 @@
         <a href="#sec-paired">4. Paired Deltas &amp; Semantics</a>
         <a href="#sec-forensics">5. Forensic Audit &amp; Diagnostics</a>
         <a href="#sec-figures">6. Figures &amp; Provenance</a>
+        <a id="counterfactual-link" href="#counterfactual" hidden>Matched counterfactual replay</a>
       </nav>
 
       <!-- 1. Overview & Held-Out Summary -->
@@ -286,6 +287,33 @@
                 </thead>
                 <tbody id="usage-table-body"></tbody>
               </table>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="counterfactual" class="block" aria-labelledby="counterfactual-title" hidden>
+        <article class="panel">
+          <div class="panel-heading">
+            <h2 id="counterfactual-title">Matched counterfactual replay</h2>
+            <span class="badge" id="counterfactual-badge"></span>
+          </div>
+          <p class="muted" id="counterfactual-detail"></p>
+          <div class="controls">
+            <label for="counterfactual-case">Recorded pair</label>
+            <select id="counterfactual-case"></select>
+            <label for="counterfactual-condition">Intervention</label>
+            <select id="counterfactual-condition"></select>
+          </div>
+          <div class="two-col-grid">
+            <div>
+              <h3>Original memory</h3>
+              <p id="counterfactual-original-metrics"></p>
+              <pre id="counterfactual-original" class="counterfactual-record"></pre>
+            </div>
+            <div>
+              <h3 id="counterfactual-intervened-title">Intervened memory</h3>
+              <p id="counterfactual-intervened-metrics"></p>
+              <pre id="counterfactual-intervened" class="counterfactual-record"></pre>
             </div>
           </div>
         </article>

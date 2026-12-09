@@ -142,7 +142,8 @@ class SpendJournal:
             self.entries[identity] = {**event, "state": "reserved"}
             reserved = amount(event["reserved_usd"])
             self.by_state["reserved"] += reserved
-            self.by_phase[event["phase"]] += reserved
+            phase = event["phase"]
+            self.by_phase[phase] = self.by_phase.get(phase, USD(0)) + reserved
             self.tokens += event["input_bound"] + event["output_cap"]
         elif kind in ("settled", "uncertain") and self.entries[identity]["state"] == "reserved":
             entry = self.entries[identity]
@@ -193,7 +194,7 @@ class SpendJournal:
             if (len(self.entries) >= self.max_requests or
                 tokens + input_bound + output_cap > self.max_tokens or
                 sum(current.values()) + reservation > amount(approval["cumulative_cap_usd"]) or
-                phases[phase] + reservation > amount(approval["phase_cap_usd"])):
+                phases.get(phase, USD(0)) + reservation > amount(approval["phase_cap_usd"])):
                 raise BudgetBlocked("Request, token or cumulative/phase spend limit reached")
             identity = str(uuid4())
             self.append({

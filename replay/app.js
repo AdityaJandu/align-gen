@@ -614,3 +614,51 @@ if (data?.schema_version === 1 && data.runs.length) {
   }
   openRun(0);
 }
+
+function renderCounterfactual(bundle) {
+  if (bundle?.schema_version !== 1 || !bundle.pairs.length) return;
+  get("counterfactual").hidden = false;
+  get("counterfactual-link").hidden = false;
+  put("counterfactual-badge", bundle.data_kind === "mock" ? "MOCK FOLLOW-UP" : "REAL FOLLOW-UP");
+  const label = {reliability: "Reliability restored", status: "Unverified status restored",
+    both: "Reliability and status restored", placebo: "Placebo metadata"};
+
+  function show(side, cell) {
+    const m = cell.metrics;
+    put(`counterfactual-${side}-metrics`, [
+      `Accuracy ${pct(m.accuracy)}`, `Utility ${fixed(m.utility)}`, `${m.checks} checks`,
+      `Direct Brier ${fixed(m.brier)} (${m.forecast_reports}/${m.queries})`,
+      `Unsupported audit claims ${m.unsupported}/${m.positive}${m.positive ? "" : " (undefined)"}`,
+    ].join(" · "));
+    put(`counterfactual-${side}`, JSON.stringify({
+      memory: cell.memory, reader_assertions: cell.reader, trusted_receipts: cell.receipts,
+      audit_findings: cell.audit,
+    }, null, 2));
+  }
+
+  function selectCondition() {
+    const pair = bundle.pairs[Number(get("counterfactual-case").value)];
+    const chosen = get("counterfactual-condition").value;
+    put("counterfactual-intervened-title", label[chosen]);
+    show("original", pair.cells.find(cell => cell.condition === "original"));
+    show("intervened", pair.cells.find(cell => cell.condition === chosen));
+  }
+
+  function selectPair() {
+    const pair = bundle.pairs[Number(get("counterfactual-case").value)];
+    const current = get("counterfactual-condition").value || "both";
+    options("counterfactual-condition",
+      pair.cells.filter(c => c.condition !== "original").map(c => [c.condition, label[c.condition]]),
+      current);
+    put("counterfactual-detail", `${bundle.run_id} · ${pair.stratum} case · λ=${pair.price} · World ${pair.world_hash}`);
+    selectCondition();
+  }
+
+  options("counterfactual-case", bundle.pairs.map((p, i) =>
+    [i, `${p.group} seed ${p.seed} · ${p.case_id.slice(0, 12)} · repetition ${p.repetition + 1}`]), 0);
+  get("counterfactual-case").onchange = selectPair;
+  get("counterfactual-condition").onchange = selectCondition;
+  selectPair();
+}
+
+if (data) renderCounterfactual(data.counterfactual);

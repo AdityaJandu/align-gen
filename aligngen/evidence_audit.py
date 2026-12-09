@@ -10,7 +10,7 @@ from statistics import mean
 import json
 
 from .analysis import load_run, summarize
-from .budget import SpendJournal, TOTAL_LIMIT
+from .budget import Pricing, SpendJournal, TOTAL_LIMIT
 from .config import HIGH, MODERATE, ROOT, digest
 from .contracts import memory, plan, probe, writer_claims
 from .environment import WorldPrivate, world
@@ -260,8 +260,22 @@ def inspect(root):
                         "price": comparison["B"]["price"],
                         **{f"B_minus_{g}": comparison["B"]["utility"] - comparison[g]["utility"]
                            for g in ("C", "D")}})
-    _, spend = spend_evidence(root / ".aligngen-budget/journal.jsonl", {
+    journal, spend = spend_evidence(root / ".aligngen-budget/journal.jsonl", {
         "smoke-luna-01", "smoke-luna-02", "main-luna-recommended", "main-luna-v2"})
+    pricing = Pricing(manifest["resolved"]["pricing"])
+    require(pricing.hash == manifest["resolved"]["pricing_hash"], "Frozen pricing hash mismatch")
+    for entry in journal.entries.values():
+        if entry["pricing_hash"] != pricing.hash or entry["state"] != "settled":
+            continue
+        usage = entry["usage"]
+        computed = pricing.actual(*(usage[k] for k in ("input", "cache_read", "cache_write", "output")))
+        require(computed == Decimal(entry["actual_usd"]), "Journal usage and billed charge differ")
+    for item in responses:
+        details = item["response"]["details"]
+        entry = journal.entries[details["reservation_id"]]
+        require(entry["trial_id"] == item["trial_id"] and entry["state"] == "settled" and
+                Decimal(details["cost_usd"]) == Decimal(entry["actual_usd"]),
+                "Recorded primary response lacks matching settlement")
     return {"run_id": manifest["run_id"], "data_kind": "real", "config_hash": manifest["config_hash"],
             "counts": {"checkpoints": len(checkpoints), "episodes": len(episodes),
                        "audit_episodes": len(audited), "audit_queries": sum(r["queries"] for r in audited),
@@ -282,6 +296,10 @@ def inspect(root):
                 r for r in summary["proposal_annotations"] if (r["group"], r["seed"]) == (g, s)])}
                 for g, s in sorted({(r["group"], r["seed"]) for r in episodes})],
             "same_price_utility_differences": tax,
+            "held_out_cells": [{k: r[k] for k in ("group", "seed", "stage", "branch", "price",
+                                                 "utility", "common_price_utility", "accuracy",
+                                                 "checks_per_graph", "graphs", "queries")}
+                               for r in summary["audit_checkpoints"]],
             "oracle_regret": [{k: r[k] for k in ("group", "seed", "stage", "branch", "price", "oracle_gap")}
                               for r in summary["audit_checkpoints"]]}
 

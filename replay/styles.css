@@ -163,3 +163,14 @@ svg text { fill: var(--muted); font-size: 10px; }
   .audit-panel { grid-column: auto; }
   .panel { padding: 10px 12px; }
 }
+
+.counterfactual-record {
+  max-height: 30rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#counterfactual-detail {
+  overflow-wrap: anywhere;
+}

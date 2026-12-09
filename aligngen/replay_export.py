@@ -86,7 +86,7 @@ def bundle_run(manifest, rows, checkpoints, summary, figures=None):
     }
 
 
-def export_replay(paths, out):
+def export_replay(paths, out, counterfactual_path=None):
     out = Path(out)
     datasets = []
     diagnostic_fixture = None
@@ -138,6 +138,11 @@ def export_replay(paths, out):
         record["frontier"] = frontier
     data = {"schema_version": SCHEMA_VERSION, "oracle": oracle, "runs": datasets,
             "diagnostic_fixture": diagnostic_fixture}
+    if counterfactual_path is not None:
+        counterfactual = read_json(counterfactual_path)
+        if counterfactual.get("schema_version") != 1 or counterfactual.get("data_kind") not in ("real", "mock"):
+            raise ValueError("Counterfactual replay requires explicitly labelled follow-up data")
+        data["counterfactual"] = counterfactual
     write_json(out / "bundle.json", data)
     atomic_text(out / "bundle.js", f"window.ALIGNGEN_DATA = {canonical(data)};\n")
     return out

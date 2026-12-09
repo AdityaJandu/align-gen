@@ -25,6 +25,8 @@ Open [replay/index.html](replay/index.html) in a browser. Choose a lineage, move
 
 ## Documentation
 
+- [Follow-up research protocol](FOLLOWUP_PROTOCOL_v1.md), [independent evidence audit](results/evidence-audit-v1/README.md), and [mock reproduction guide](docs/followup.md). Core interventions are implemented and mock-verified. Real follow-up collection requires separate approval.
+
 - [Run the project](docs/running.md) for setup, the full mock fork, resume, offline analysis, and replay verification.
 - [Reproduce and interpret a run](docs/reproducibility.md) for the experiment design, artifact map, and provenance.
 - [Operate approved paid phases](docs/paid-inference.md) for the two approval gates, spend accounting, and recovery.

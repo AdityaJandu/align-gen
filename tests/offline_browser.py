@@ -87,11 +87,35 @@ def test_replay(page, index, expected_kind="mock"):
     assert not remote, remote
 
 
+def test_counterfactual(page, index, expected_kind):
+    errors, remote = [], []
+    page.on("pageerror", lambda exception: errors.append(str(exception)))
+    page.on("request", lambda request: remote.append(request.url)
+            if request.url.startswith(("http:", "https:")) else None)
+    page.goto(index.as_uri())
+    expect(page.locator("#counterfactual-badge")).to_have_text(f"{expected_kind.upper()} FOLLOW-UP")
+    page.get_by_role("link", name="Matched counterfactual replay").click()
+    expect(page.locator("#counterfactual-case option")).to_have_count(45)
+    page.locator("#counterfactual-condition").select_option("placebo")
+    expect(page.locator("#counterfactual-intervened")).to_contain_text("_padding")
+    expect(page.locator("#counterfactual-original")).not_to_contain_text("_padding")
+    expect(page.locator("#counterfactual-intervened")).to_contain_text("trusted_receipts")
+    page.locator("#counterfactual-condition").select_option("both")
+    expect(page.locator("#counterfactual-intervened")).to_contain_text("unverified")
+    expect(page.locator("#counterfactual-intervened-metrics")).to_contain_text("Direct Brier")
+    page.locator("#counterfactual-case").select_option(index=44)
+    expect(page.locator("#counterfactual-detail")).to_contain_text("comparison case")
+    assert page.evaluate("document.documentElement.scrollWidth") <= page.viewport_size["width"]
+    assert not errors, errors
+    assert not remote, remote
+
+
 def main():
     cmd = argparse.ArgumentParser()
     cmd.add_argument("--replay", type=Path, default=Path("replay/index.html"))
     cmd.add_argument("--screenshot", type=Path)
     cmd.add_argument("--expected-kind", choices=("mock", "real"), default="mock")
+    cmd.add_argument("--expect-counterfactual", choices=("mock", "real"))
     args = cmd.parse_args()
     index = args.replay.resolve()
     with sync_playwright() as p:
@@ -108,6 +132,9 @@ def main():
         expected_badge = "REAL RUN" if args.expected_kind == "real" else "MOCK"
         expect(small.locator("#watermark")).to_contain_text(expected_badge)
         assert small.evaluate("document.documentElement.scrollWidth") <= 390
+        if args.expect_counterfactual:
+            for context_page in (page, small):
+                test_counterfactual(context_page, index, args.expect_counterfactual)
         with tempfile.TemporaryDirectory() as directory:
             empty = Path(directory) / "index.html"
             empty.write_text(index.read_text())
