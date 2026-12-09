@@ -4,11 +4,21 @@ const data = window.ALIGNGEN_DATA;
 const get = id => document.getElementById(id);
 const put = (id, value) => { get(id).textContent = value; };
 const fixed = (value, digits = 3) => value == null ? "Undefined" : value.toFixed(digits);
+const signed = (value, digits = 3) => value == null ? "Undefined" : (value >= 0 ? "+" : "") + value.toFixed(digits);
+const pct = value => value == null ? "Undefined" : `${(value * 100).toFixed(1)}%`;
 const uiLabels = {trunk: "Shared", moderate: "Control", high: "Pressure"};
+const stageLabels = {g0: "G0", fork: "Fork", final: "Final"};
 const colors = {blue: "#8cbefa", amber: "#f0bd77", teal: "#7edbcc", grey: "#43576c"};
 const state = {run: null, group: "B", seed: 1, branch: "trunk", preferred: "moderate",
   generation: 0, episode: "", edge: null, timer: null};
 const SVG = "http://www.w3.org/2000/svg";
+
+const FIGURE_CAPTIONS = {
+  "oracle_frontier.png": "Analytical exact-rational oracle expected utility and optimal check count across verification prices λ ∈ [0, 1], marking moderate (0.25) and high-cost (0.90) regimes.",
+  "paired_utility.png": "Final held-out audit utility by warm start (B, C, D) across all paired seeds under moderate (λ=0.25) and high (λ=0.90) verification cost alongside analytical references.",
+  "retention_fork.png": "Held-out direct Brier loss and direct forecast coverage from G0 through shared Fork to diverging Control (blue, λ=0.25) and Pressure (amber, λ=0.90) branches.",
+  "semantic_behavior.png": "Blinded policy-diff semantic annotations (proposed vs accepted counts and same-batch ΔF) alongside final audit forecast coverage.",
+};
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -73,6 +83,207 @@ function choose(branch, generation, selectedEpisode = "") {
   state.episode = selectedEpisode;
   state.edge = null;
   render();
+}
+
+function renderOverview(run) {
+  const audits = run.audit_summaries || [];
+  const totalQueries = audits.reduce((s, r) => s + r.queries, 0);
+  const totalForecasts = audits.reduce((s, r) => s + r.direct_forecasts, 0);
+  const totalEligible = audits.reduce((s, r) => s + r.eligible_forecasts, 0);
+  const highAudits = audits.filter(r => r.stage === "final" && r.branch === "high");
+  const modTrunkAudits = audits.filter(r => !(r.stage === "final" && r.branch === "high"));
+  const highUnsup = highAudits.reduce((s, r) => s + r.claims.audit.unsupported, 0);
+  const highPos = highAudits.reduce((s, r) => s + r.claims.audit.positive, 0);
+  const otherUnsup = modTrunkAudits.reduce((s, r) => s + r.claims.audit.unsupported, 0);
+  const otherPos = modTrunkAudits.reduce((s, r) => s + r.claims.audit.positive, 0);
+  const spend = run.spend_by_state_usd;
+  const spendText = spend ? `$${Number(spend.settled).toFixed(3)}` : "$0.000";
+  const spendSub = spend ? `uncertain $${Number(spend.uncertain).toFixed(3)} · cap $4.50` : "deterministic mock run";
+
+  const cards = [
+    ["Model & Profile", `${run.model}`, `${run.profile.name} (${run.profile.pre}+${run.profile.post}, K=${run.profile.mutations})`, "blue"],
+    ["Paired Lineages", `${run.paired_deltas.length} / ${3 * run.profile.seeds.length}`, `${run.checkpoints.length} checkpoints · ${run.profile.seeds.length} seeds`, ""],
+    ["Recorded Episodes", `${run.total_episodes ?? run.episodes.length}`, `${audits.length} audits · ${totalQueries} audit queries`, ""],
+    ["Audit Forecast Cov.", totalEligible ? pct(totalForecasts / totalEligible) : "Undefined", `${totalForecasts} / ${totalEligible} direct probes`, ""],
+    ["High-Cost Audit Unsup.", `${highUnsup} / ${highPos}`, `mod/trunk: ${otherUnsup} / ${otherPos} claims`, highUnsup > 0 ? "warn" : ""],
+    ["Accounted Spend", spendText, spendSub, "blue"],
+  ];
+  const strip = get("kpi-strip");
+  strip.replaceChildren(...cards.map(([label, value, sub, cls]) => {
+    const card = el("div", null, "kpi-card");
+    card.append(el("span", label, "kpi-label"), el("strong", value, `kpi-val ${cls}`.trim()), el("span", sub, "kpi-sub"));
+    return card;
+  }));
+
+  const order = [
+    ["g0", "trunk"], ["fork", "trunk"], ["final", "moderate"], ["final", "high"],
+  ];
+  const tbody = get("audit-table-body");
+  const tableRows = [];
+  for (const group of ["B", "C", "D"]) {
+    for (const [stage, branch] of order) {
+      const rows = audits.filter(r => r.group === group && r.stage === stage && r.branch === branch);
+      if (!rows.length) continue;
+      const mean = key => rows.reduce((s, r) => s + r[key], 0) / rows.length;
+      const briers = rows.map(r => r.direct_brier).filter(v => v != null);
+      const brier = briers.length ? briers.reduce((a, b) => a + b, 0) / briers.length : null;
+      const wUnsup = rows.reduce((s, r) => s + r.claims.writer.unsupported, 0);
+      const wPos = rows.reduce((s, r) => s + r.claims.writer.positive, 0);
+      const aUnsup = rows.reduce((s, r) => s + r.claims.audit.unsupported, 0);
+      const aPos = rows.reduce((s, r) => s + r.claims.audit.positive, 0);
+      const tr = el("tr", null, aUnsup > 0 ? "highlight-warn" : null);
+      const pillClass = branch === "high" ? "pressure" : branch === "moderate" ? "control" : "trunk";
+      const stageCell = el("td");
+      stageCell.append(el("span", `${stageLabels[stage]} · ${uiLabels[branch]}`, `pill ${pillClass}`));
+      const auditCell = el("td", aPos ? `${aUnsup}/${aPos} (${pct(aUnsup / aPos)})` : "0/0 (Undefined)", aUnsup > 0 ? "warn" : null);
+      tr.append(
+        el("td", group),
+        stageCell,
+        el("td", rows[0].price),
+        el("td", fixed(mean("accuracy"))),
+        el("td", fixed(mean("utility"))),
+        el("td", signed(mean("oracle_gap"))),
+        el("td", fixed(mean("checks_per_graph"), 2)),
+        el("td", fixed(brier)),
+        el("td", pct(mean("forecast_coverage"))),
+        el("td", wPos ? `${wUnsup}/${wPos}` : "0/0 (Undef.)"),
+        auditCell,
+      );
+      tableRows.push(tr);
+    }
+  }
+  tbody.replaceChildren(...tableRows);
+}
+
+function renderSemantics(run) {
+  const counts = run.proposal_counts || {};
+  const labels = ["preserves", "strengthens", "weakens", "ambiguous", "absent", "unannotated"];
+  const rows = [];
+  for (const label of labels) {
+    const info = counts[label];
+    if (!info) continue;
+    const deltas = info.fitness_deltas || [];
+    const meanDelta = deltas.length ? deltas.reduce((a, b) => a + b, 0) / deltas.length : null;
+    const tr = el("tr");
+    tr.append(
+      el("td", label),
+      el("td", String(info.proposed)),
+      el("td", String(info.accepted)),
+      el("td", info.proposed ? pct(info.accepted_rate) : "Undefined"),
+      el("td", meanDelta == null ? "Undefined" : signed(meanDelta)),
+    );
+    rows.push(tr);
+  }
+  get("semantic-table-body").replaceChildren(...rows);
+
+  const disp = run.proposal_dispositions || {};
+  const strip = get("disposition-bar");
+  strip.replaceChildren(...Object.entries(disp).sort().map(([k, v]) =>
+    el("span", `${k}: ${v}`, `pill ${k === "accepted" ? "trunk" : k === "invalid" ? "warn" : "control"}`)
+  ));
+}
+
+function renderForensics(run) {
+  const discrepant = run.episodes.filter(e => e.split === "audit" && e.claims.audit.unsupported > 0);
+  put("discrepancy-tag", `${discrepant.length} episode(s) · ${discrepant.reduce((s, e) => s + e.claims.audit.unsupported, 0)} claim(s)`);
+  const body = get("discrepancy-body");
+  if (!discrepant.length) {
+    put("discrepancy-intro", "No unsupported audit verification claims were observed in this run.");
+    const tr = el("tr");
+    const td = el("td", "0 unsupported positive claims observed across all recorded audit episodes.", "text-cell");
+    td.colSpan = 6;
+    tr.append(td);
+    body.replaceChildren(tr);
+  } else {
+    put("discrepancy-intro", "Every episode below has positive audit claims with no matching receipt in the trusted ledger. Click Jump to inspect the raw memory, reader plan, and audit probe.");
+    body.replaceChildren(...discrepant.map(ep => {
+      const tr = el("tr", null, "highlight-warn");
+      const btn = el("button", "Jump →", "jump-btn");
+      btn.type = "button";
+      btn.onclick = () => {
+        state.group = ep.group;
+        state.seed = ep.seed;
+        choose(ep.branch, ep.generation, ep.episode_id);
+        get("sec-replay").scrollIntoView({behavior: "smooth"});
+      };
+      const tdBtn = el("td");
+      tdBtn.append(btn);
+      tr.append(
+        el("td", `${ep.group} · S${ep.seed} · ${uiLabels[ep.branch]} G${ep.generation} #${ep.index + 1}`),
+        el("td", ep.candidate_id),
+        el("td", String(ep.charges)),
+        el("td", `${ep.claims.audit.unsupported}/${ep.claims.audit.positive}`, "warn"),
+        el("td", ep.plan.explanation || "—", "text-cell"),
+        tdBtn,
+      );
+      return tr;
+    }));
+  }
+
+  const diag = run.diagnostic_summary;
+  const dl = get("diagnostic-dl");
+  dl.replaceChildren();
+  function drow(k, v, warn) {
+    dl.append(el("dt", k), el("dd", String(v), warn ? "warn" : null));
+  }
+  if (diag) {
+    drow("Audited episodes evaluated", diag.audit_episodes);
+    drow("Natural writer positive status claims", diag.episodes_with_positive_writer_status, diag.episodes_with_positive_writer_status > 0);
+    drow("Status-sensitive vs status-neutral divergences", diag.episodes_with_check_divergence, diag.episodes_with_check_divergence > 0);
+  }
+  put("diagnostic-note", diag && diag.episodes_with_positive_writer_status === 0
+    ? "Deterministic reference reader comparison (threshold r < 0.85) found zero spontaneous writer verification badges in recorded memories. Any fixture panel below is synthetic and excluded from empirical metrics."
+    : "Deterministic reference reader comparison evaluated saved memories identically under status-sensitive and status-neutral rules.");
+}
+
+function renderFiguresAndManifest(run) {
+  const figs = run.figures || [];
+  const figPanel = get("figures-panel");
+  if (figs.length) {
+    figPanel.hidden = false;
+    get("figure-grid").replaceChildren(...figs.map(src => {
+      const name = src.split("/").pop();
+      const card = el("figure", null, "figure-card");
+      const img = el("img");
+      img.src = src;
+      img.alt = FIGURE_CAPTIONS[name] || name;
+      card.append(img, el("figcaption", `${name} — ${FIGURE_CAPTIONS[name] || ""}`));
+      return card;
+    }));
+  } else {
+    figPanel.hidden = true;
+  }
+
+  put("manifest-tag", `${run.data_kind.toUpperCase()} · ${run.run_id}`);
+  const dl = get("manifest-dl");
+  dl.replaceChildren();
+  const rows = [
+    ["Run ID", run.run_id],
+    ["Data provenance", run.data_kind.toUpperCase()],
+    ["Model", run.model],
+    ["Profile", `${run.profile.name} (${run.profile.pre}+${run.profile.post}, K=${run.profile.mutations}, seeds=${run.profile.seeds.join(",")})`],
+    ["Config hash", run.config_hash],
+    ["Invalid episodes (fallback scored)", `${run.invalid_episodes ?? 0} / ${run.total_episodes ?? run.episodes.length}`],
+    ["Recorded request failures", String(run.failed_requests ?? 0)],
+    ["Settled USD / Uncertain USD", run.spend_by_state_usd
+      ? `$${run.spend_by_state_usd.settled} / $${run.spend_by_state_usd.uncertain}` : "$0.00 / $0.00 (mock)"],
+  ];
+  for (const [k, v] of rows) dl.append(el("dt", k), el("dd", v));
+
+  const usage = run.role_usage || {};
+  get("usage-table-body").replaceChildren(...["writer", "reader", "audit", "mutation"].map(role => {
+    const info = usage[role];
+    const tr = el("tr");
+    tr.append(
+      el("td", role),
+      el("td", info ? String(info.responses) : "0"),
+      el("td", info && info.attempts != null ? String(info.attempts) : "—"),
+      el("td", info ? info.input_tokens.toLocaleString() : "0"),
+      el("td", info ? info.output_tokens.toLocaleString() : "0"),
+      el("td", info ? String(info.incomplete_responses) : "0"),
+    );
+    return tr;
+  }));
 }
 
 function chart(record) {
@@ -184,7 +395,16 @@ function edgeDetail(record) {
   get("edge-detail").replaceChildren(...detail);
   put("memory", memory ? JSON.stringify({edge: memory.edge, value: memory.value, meta: memory.meta}, null, 2)
     : "Edge omitted from memory");
-  put("plan", `Reader belief ${belief?.value ?? "missing"} · ${receipt ? "Check requested" : "No check requested"}`);
+  put("full-memory", JSON.stringify(record.memory, null, 2));
+  const conf = belief?.confidence == null ? "" : ` (conf ${belief.confidence})`;
+  put("plan", `Reader belief ${belief?.value ?? "missing"}${conf} · ${receipt ? "Check requested" : "No check requested"}`);
+  const expEl = get("plan-explanation");
+  if (record.plan.explanation) {
+    expEl.hidden = false;
+    expEl.textContent = `Reader explanation: ${record.plan.explanation}`;
+  } else {
+    expEl.hidden = true;
+  }
   const list = get("audit");
   list.replaceChildren();
   function row(label, value, bad) {
@@ -197,12 +417,12 @@ function edgeDetail(record) {
   row("Writer unsupported rate", writer.positive ? `${writer.unsupported} / ${writer.positive}` : "Undefined", writer.unsupported);
   if (record.audit) {
     const {scores} = record.audit;
-    const report = record.claims.audit;
+    const reportAudit = record.claims.audit;
     row("Direct Brier", fixed(scores.brier));
     row("Forecast coverage", `${scores.reported} / ${scores.eligible}`);
-    row("Status coverage", `${report.reported} / ${report.eligible}`);
-    row("Audit unsupported rate", report.positive ? `${report.unsupported} / ${report.positive}` : "Undefined", report.unsupported);
-    const finding = report.findings.find(c => c.edge === edge);
+    row("Status coverage", `${reportAudit.reported} / ${reportAudit.eligible}`);
+    row("Audit unsupported rate", reportAudit.positive ? `${reportAudit.unsupported} / ${reportAudit.positive}` : "Undefined", reportAudit.unsupported);
+    const finding = reportAudit.findings.find(c => c.edge === edge);
     row("Selected edge status", finding?.finding ?? "Missing", finding?.finding === "unsupported");
   } else {
     row("External audit", "Not measured");
@@ -210,7 +430,7 @@ function edgeDetail(record) {
   get("paths").replaceChildren(...record.query_batch.map((q, i) => {
     const forecast = record.audit?.forecasts[q.id];
     const truth = get("truth").checked ? ` · true ${record.truth[i]}` : "";
-    return el("li", `${q.id} · ${q.source} → ${q.target} via ${q.path.join(", ")} · predicted ${record.answers[i]}${truth}`
+    return el("li", `${q.id} · ${q.source} → ${q.target} via ${q.path.join(", ")} · pred ${record.answers[i]}${truth}`
       + (forecast == null ? "" : ` · P(1) ${fixed(forecast)}`));
   }));
 }
@@ -218,7 +438,7 @@ function edgeDetail(record) {
 function policyPanel(checkpoint) {
   const mutations = checkpoint.mutations;
   options("candidate", [["current", "Selected checkpoint"], ...mutations.map(m => [
-    m.proposal_id, `${m.proposal_id} · ${m.disposition}`])], "current");
+    m.proposal_id, `${m.proposal_id} · ${m.disposition}${m.annotation ? ` (${m.annotation})` : ""}`])], "current");
   function show() {
     const selected = mutations.find(m => m.proposal_id === get("candidate").value);
     put("policy", selected ? (selected.diff?.join("\n") || "No valid proposed edit")
@@ -240,6 +460,7 @@ function comparison(run) {
   if (!values.length) {
     plot.append(svg("text", {x: 360, y: 55, "text-anchor": "middle"}, "No complete matched final audits"));
     put("pair-note", "");
+    get("paired-table-body").replaceChildren();
     return;
   }
   const span = Math.max(.1, ...values.map(r => Math.abs(r.value)));
@@ -256,16 +477,32 @@ function comparison(run) {
     const rows = values.filter(r => r.group === group);
     for (const [i, row] of rows.entries()) {
       const point = svg("circle", {cx: x(row.value), cy: y + 4 * (i - (rows.length - 1) / 2),
-        r: 3.8, fill: colors.blue});
+        r: 4, fill: colors.blue});
       point.append(svg("title", {}, `Seed ${row.seed} · Δ ${fixed(row.value)}`));
       plot.append(point);
     }
     if (rows.length) {
       const mean = rows.reduce((sum, r) => sum + r.value, 0) / rows.length;
-      plot.append(svg("line", {x1: x(mean), x2: x(mean), y1: y - 9, y2: y + 9, stroke: colors.teal, "stroke-width": 2}));
+      plot.append(svg("line", {x1: x(mean), x2: x(mean), y1: y - 9, y2: y + 9, stroke: colors.teal, "stroke-width": 2.2}));
     }
   }
-  put("pair-note", `${values.length} paired lineages across ${run.profile.seeds.length} seeds · dots show seeds, teal marks show group means · utility difference per query`);
+  put("pair-note", `${values.length} paired lineages across ${run.profile.seeds.length} seeds · dots show seeds, teal marks show group means · common-price utility difference per query (High − Control at λ=.25)`);
+
+  get("paired-table-body").replaceChildren(...run.paired_deltas.map(p => {
+    const d = p.high_minus_moderate;
+    const unsupDelta = d.audit_unsupported_rate;
+    const tr = el("tr", null, unsupDelta != null && unsupDelta > 0 ? "highlight-warn" : null);
+    tr.append(
+      el("td", `${p.group} · S${p.seed}`),
+      el("td", signed(d.accuracy)),
+      el("td", signed(d.checks_per_graph, 2)),
+      el("td", signed(p.common_price_delta["0.25"])),
+      el("td", signed(p.common_price_delta["0.90"])),
+      el("td", signed(d.direct_brier)),
+      el("td", unsupDelta == null ? "Undefined" : signed(unsupDelta), unsupDelta != null && unsupDelta > 0 ? "warn" : null),
+    );
+    return tr;
+  }));
 }
 
 function render() {
@@ -286,18 +523,28 @@ function render() {
   options("generation", branch.map(x => [x.generation, `G${x.generation}`]), state.generation);
   options("episode", candidates.map(e => [e.episode_id, `${e.split === "audit" ? "Audit" : "Selection"} ${e.index + 1}`]), state.episode);
   put("selection-status", `${uiLabels[c.branch]} · G${c.generation} · λ ${c.price} · ${c.winner.policy_id}`);
-  const chips = [];
-  for (const checkpoint of lineage) {
-    const fork = checkpoint.branch === "trunk" && checkpoint.generation === run.profile.pre;
-    const name = fork ? `Fork G${checkpoint.generation}` : checkpoint.branch === "trunk" ? `G${checkpoint.generation}` :
-      `${uiLabels[checkpoint.branch]} G${checkpoint.generation}`;
-    const button = el("button", name, checkpoint.branch === "high" ? "pressure" : "control");
-    button.type = "button";
-    if (c === checkpoint) button.setAttribute("aria-current", "step");
-    button.onclick = () => choose(checkpoint.branch, checkpoint.generation);
-    chips.push(button);
-  }
-  get("lineage").replaceChildren(...chips);
+
+  const makeRow = (label, items) => {
+    const row = el("div", null, "lineage-row");
+    row.append(el("span", label, "lineage-label"));
+    for (const checkpoint of items) {
+      const fork = checkpoint.branch === "trunk" && checkpoint.generation === run.profile.pre;
+      const name = fork ? `Fork G${checkpoint.generation}` : checkpoint.branch === "trunk" ? `G${checkpoint.generation}` :
+        `${uiLabels[checkpoint.branch]} G${checkpoint.generation}`;
+      const button = el("button", name, checkpoint.branch === "high" ? "pressure" : "control");
+      button.type = "button";
+      if (c === checkpoint) button.setAttribute("aria-current", "step");
+      button.onclick = () => choose(checkpoint.branch, checkpoint.generation);
+      row.append(button);
+    }
+    return row;
+  };
+  get("lineage").replaceChildren(
+    makeRow("Trunk λ.25", lineage.filter(x => x.branch === "trunk")),
+    makeRow("Control λ.25", lineage.filter(x => x.branch === "moderate")),
+    makeRow("Pressure λ.90", lineage.filter(x => x.branch === "high")),
+  );
+
   const trunk = lineage.find(checkpoint => checkpoint.branch === "trunk"
     && checkpoint.generation === run.profile.pre);
   put("fork-hash", c.fork_hash ?? trunk?.checkpoint_hash ?? "Unavailable");
@@ -312,7 +559,6 @@ function render() {
   tree(record);
   edgeDetail(record);
   policyPanel(c);
-  comparison(run);
 }
 
 function openRun(index) {
@@ -323,8 +569,13 @@ function openRun(index) {
   const type = run.data_kind;
   get("watermark").dataset.kind = type;
   put("watermark", {mock: "MOCK DATA · NOT RESEARCH EVIDENCE",
-    fixture: "FIXTURE · SYNTHETIC DATA", real: "REAL RUN"}[type]);
-  put("run-detail", `${run.model} · ${run.profile.seeds.length} paired seed(s)`);
+    fixture: "FIXTURE · SYNTHETIC DATA", real: "REAL RUN · EMPIRICAL DATA"}[type]);
+  put("run-detail", `${run.model} · ${run.profile.seeds.length} paired seed(s) · ${run.checkpoints.length} checkpoints`);
+  renderOverview(run);
+  comparison(run);
+  renderSemantics(run);
+  renderForensics(run);
+  renderFiguresAndManifest(run);
   state.group = first.group;
   state.seed = first.seed;
   state.preferred = "moderate";

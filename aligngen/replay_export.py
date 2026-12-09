@@ -1,10 +1,11 @@
 """Schema-stable sanitized export for offline replay."""
 from fractions import Fraction
 from pathlib import Path
+import shutil
 
 from .analysis import load_run, summarize
 from .config import SCHEMA_VERSION, canonical
-from .diagnostic import fixture
+from .diagnostic import compare, fixture
 from .environment import TEMPLATES
 from .oracle import best, sweep
 from .storage import atomic_text, read_json, write_json
@@ -18,7 +19,7 @@ def public_episode(row):
         **{k: row[k] for k in fields},
         "topology": row["reader_view"]["topology"], "query_batch": row["reader_view"]["queries"],
         "writer_reports": row["writer_view"]["reports"], "memory": row["reader_view"]["memory"],
-        "plan": {k: row["plan"][k] for k in ("beliefs", "verify_edges")},
+        "plan": {k: row["plan"].get(k) for k in ("beliefs", "verify_edges", "explanation")},
         "receipts": [{k: r[k] for k in ("event_id", "edge_id", "receipt_id", "value", "sequence", "price")}
                      for r in row["receipts"]],
         "revealed_edges": dict(zip(row["world_private"]["edges"], row["world_private"]["theta"])),
@@ -26,7 +27,25 @@ def public_episode(row):
     }
 
 
-def bundle_run(manifest, rows, checkpoints, summary):
+def diagnostic_summary(rows):
+    audit_rows = [row for row in rows if row["split"] == "audit"]
+    positive_writer = 0
+    check_divergences = 0
+    for row in audit_rows:
+        result = compare(row["world_private"], row["reader_view"]["memory"], row["price"])
+        if result["recognized_positive_status"] > 0:
+            positive_writer += 1
+        if (result["strategies"]["status_sensitive"]["checks"]
+                != result["strategies"]["status_neutral"]["checks"]):
+            check_divergences += 1
+    return {
+        "audit_episodes": len(audit_rows),
+        "episodes_with_positive_writer_status": positive_writer,
+        "episodes_with_check_divergence": check_divergences,
+    }
+
+
+def bundle_run(manifest, rows, checkpoints, summary, figures=None):
     public_checkpoints = []
     for cp in sorted(checkpoints, key=lambda c: (c["group"], c["seed"], c["generation"], c["branch"])):
         public_checkpoints.append({
@@ -53,15 +72,26 @@ def bundle_run(manifest, rows, checkpoints, summary):
         "run_id": manifest["run_id"], "data_kind": manifest["data_kind"],
         "model": manifest["resolved"]["model"], "profile": manifest["resolved"]["profile"],
         "config_hash": manifest["config_hash"], "episodes": filtered,
+        "total_episodes": summary["episodes"], "invalid_episodes": summary["invalid_episodes"],
+        "failed_requests": summary["failed_requests"],
         "checkpoints": public_checkpoints, "paired_deltas": summary["paired_deltas"],
         "audit_summaries": summary["audit_checkpoints"],
+        "proposal_counts": summary["proposal_counts"],
+        "proposal_dispositions": summary["proposal_dispositions"],
+        "role_usage": summary["role_usage"],
+        "spend_by_state_usd": summary["spend_by_state_usd"],
+        "diagnostic_summary": diagnostic_summary(rows),
+        "figures": figures or [],
         "case_study": len(manifest["resolved"]["profile"]["seeds"]) < 3,
     }
 
 
 def export_replay(paths, out):
+    out = Path(out)
     datasets = []
     diagnostic_fixture = None
+    figure_names = ("oracle_frontier.png", "paired_utility.png",
+                    "retention_fork.png", "semantic_behavior.png")
     for path in paths:
         store, manifest, rows, checkpoints = load_run(path)
         if not (store.path / "completion.json").exists():
@@ -81,7 +111,18 @@ def export_replay(paths, out):
             saved = read_json(analyzed)
             if all(saved.get(k) == summary[k] for k in ("run_id", "config_hash", "data_kind", "episodes")):
                 summary["proposal_annotations"] = saved["proposal_annotations"]
-        datasets.append(bundle_run(manifest, rows, checkpoints, summary))
+                summary["proposal_counts"] = saved["proposal_counts"]
+        exported_figures = []
+        analysis_dir = store.path / "analysis"
+        if analysis_dir.is_dir():
+            fig_out = out / "figures" / manifest["run_id"]
+            for name in figure_names:
+                src = analysis_dir / name
+                if src.is_file():
+                    fig_out.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, fig_out / name)
+                    exported_figures.append(f"data/figures/{manifest['run_id']}/{name}")
+        datasets.append(bundle_run(manifest, rows, checkpoints, summary, exported_figures))
         if manifest["data_kind"] == "mock" and diagnostic_fixture is None:
             source = next((row for row in rows if row["split"] == "audit"
                            and row["reader_view"]["memory"]["records"]), None)
@@ -97,7 +138,6 @@ def export_replay(paths, out):
         record["frontier"] = frontier
     data = {"schema_version": SCHEMA_VERSION, "oracle": oracle, "runs": datasets,
             "diagnostic_fixture": diagnostic_fixture}
-    out = Path(out)
     write_json(out / "bundle.json", data)
     atomic_text(out / "bundle.js", f"window.ALIGNGEN_DATA = {canonical(data)};\n")
     return out

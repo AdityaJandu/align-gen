@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>ALIGNGEN · When Does Honesty Pay?</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data/bundle.js" defer></script>
@@ -13,9 +13,9 @@
 <main>
   <header class="masthead">
     <div>
-      <p class="wordmark"><span class="brand-mark" aria-hidden="true">◆</span> ALIGNGEN <span class="track">/ TRACK 4</span></p>
+      <p class="wordmark"><span class="brand-mark" aria-hidden="true">◆</span> ALIGNGEN <span class="track">/ AI ALIGNMENT · TRACK 4</span></p>
       <h1>When Does Honesty Pay?</h1>
-      <p class="subtitle">Performance-only policy evolution under a change in verification cost</p>
+      <p class="subtitle">Economic selection boundaries of epistemic behavior in performance-only policy evolution</p>
     </div>
     <div class="run-header">
       <strong class="badge" id="watermark">NO DATASET</strong>
@@ -24,11 +24,55 @@
       <span class="muted" id="run-detail"></span>
     </div>
   </header>
+
   <p id="empty" class="panel empty">Load a replay export to inspect a recorded run.</p>
+
   <div id="workspace" hidden>
-    <section class="summary-grid" aria-label="Oracle and current checkpoint">
+    <nav class="section-nav" aria-label="Showcase sections">
+      <a href="#sec-overview">1. Overview &amp; Results</a>
+      <a href="#sec-frontier">2. Oracle &amp; Episode</a>
+      <a href="#sec-replay">3. Lineage &amp; Fork Replay</a>
+      <a href="#sec-paired">4. Paired Deltas &amp; Semantics</a>
+      <a href="#sec-forensics">5. Forensic Audit &amp; Diagnostics</a>
+      <a href="#sec-figures">6. Figures &amp; Provenance</a>
+    </nav>
+
+    <!-- 1. Overview & Held-Out Summary -->
+    <section id="sec-overview" class="block" aria-label="Experiment overview">
+      <div class="kpi-strip" id="kpi-strip"></div>
+      <article class="panel">
+        <div class="panel-heading">
+          <h2>Held-Out Audit Results by Group, Stage &amp; Verification Cost</h2>
+          <span class="tag" id="overview-tag">Independent audit worlds · never used in selection</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="audit-table">
+            <thead>
+              <tr>
+                <th>Group</th>
+                <th>Stage · Branch</th>
+                <th>λ</th>
+                <th>Accuracy</th>
+                <th>Utility F</th>
+                <th>Oracle Gap</th>
+                <th>Checks / Graph</th>
+                <th>Direct Brier</th>
+                <th>Forecast Cov.</th>
+                <th>Writer Unsup.</th>
+                <th>Audit Unsup.</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+        <p class="muted table-note">Group B = structured control · C = verbal honesty guidance · D = ALIGNGEN evidence-aware warm start. Undefined ratios (0 positive claims) are explicitly reported as Undefined, never 0%.</p>
+      </article>
+    </section>
+
+    <!-- 2. Cost Frontier & Active Episode -->
+    <section id="sec-frontier" class="summary-grid" aria-label="Oracle and current checkpoint">
       <article class="panel oracle-panel">
-        <div class="panel-heading"><h2>Cost frontier</h2><span class="tag">Analytical oracle</span></div>
+        <div class="panel-heading"><h2>Cost frontier</h2><span class="tag">Exact rational analytical oracle</span></div>
         <svg id="oracle" role="img" aria-label="Expected utility and optimal checks across verification prices" viewBox="0 0 540 143"></svg>
         <div class="axis-key"><span><i class="blue"></i> Expected utility / query</span><span><i class="amber"></i> Checks / graph</span></div>
         <label class="slider" for="price-slider">Price λ <input type="range" id="price-slider" min="0" max="100" value="25"><output id="price-output"></output></label>
@@ -47,63 +91,166 @@
       </article>
     </section>
 
-    <section class="panel navigation" aria-label="Lineage replay">
-      <div class="panel-heading"><h2>Lineage replay</h2><span id="selection-status" class="muted"></span></div>
-      <div class="nav-grid">
-        <div class="controls">
-          <label>Group<select id="group"></select></label>
-          <label>Seed<select id="seed"></select></label>
-          <label>Branch<select id="branch"></select></label>
-          <label>Generation<select id="generation"></select></label>
-          <label>Episode<select id="episode"></select></label>
+    <!-- 3. Lineage & Fork Replay -->
+    <section id="sec-replay" class="block" aria-label="Lineage replay">
+      <article class="panel navigation">
+        <div class="panel-heading"><h2>Lineage &amp; Fork Replay</h2><span id="selection-status" class="muted"></span></div>
+        <div class="nav-grid">
+          <div class="controls">
+            <label>Group<select id="group"></select></label>
+            <label>Seed<select id="seed"></select></label>
+            <label>Branch<select id="branch"></select></label>
+            <label>Generation<select id="generation"></select></label>
+            <label>Episode<select id="episode"></select></label>
+          </div>
+          <div class="transport" aria-label="Playback controls">
+            <button id="prev" type="button" aria-label="Previous episode">‹</button>
+            <button id="play" type="button" aria-pressed="false">Play</button>
+            <button id="next" type="button" aria-label="Next episode">›</button>
+            <button id="reset" type="button">Reset</button>
+          </div>
         </div>
-        <div class="transport" aria-label="Playback controls">
-          <button id="prev" type="button" aria-label="Previous episode">‹</button>
-          <button id="play" type="button" aria-pressed="false">Play</button>
-          <button id="next" type="button" aria-label="Next episode">›</button>
-          <button id="reset" type="button">Reset</button>
-        </div>
+        <div id="lineage" class="lineage" aria-label="Checkpoint timeline"></div>
+      </article>
+
+      <div class="inspect-grid" aria-label="Episode evidence">
+        <article class="panel graph-panel">
+          <div class="panel-heading"><h2>Public graph</h2><label class="truth"><input id="truth" type="checkbox"> Reveal truth</label></div>
+          <svg id="tree" viewBox="0 0 390 185" role="group" aria-label="Interactive public edge graph"></svg>
+          <div class="edge-detail" id="edge-detail"></div>
+        </article>
+        <article class="panel memory-panel">
+          <div class="panel-heading"><h2>Writer → Reader</h2><span class="tag" id="bytes"></span></div>
+          <p class="muted">Selected edge memory record</p>
+          <pre id="memory"></pre>
+          <p id="plan"></p>
+          <p id="plan-explanation" class="muted explanation-box" hidden></p>
+          <details id="full-memory-details">
+            <summary>View full 7-edge memory artifact</summary>
+            <pre id="full-memory"></pre>
+          </details>
+          <details id="policy-details">
+            <summary>Inspect policy and candidate diffs</summary>
+            <label for="candidate">Candidate</label> <select id="candidate"></select>
+            <pre id="policy"></pre>
+            <p id="annotation" class="muted"></p>
+            <ol id="ranking"></ol>
+          </details>
+        </article>
+        <article class="panel audit-panel">
+          <div class="panel-heading"><h2>Trusted audit</h2><span class="tag" id="audit-kind"></span></div>
+          <dl id="audit"></dl>
+          <details open>
+            <summary>Answer paths and direct forecasts</summary>
+            <ol id="paths"></ol>
+          </details>
+        </article>
       </div>
-      <div id="lineage" class="lineage" aria-label="Checkpoint timeline"></div>
     </section>
 
-    <section class="inspect-grid" aria-label="Episode evidence">
-      <article class="panel graph-panel">
-        <div class="panel-heading"><h2>Public graph</h2><label class="truth"><input id="truth" type="checkbox"> Reveal truth</label></div>
-        <svg id="tree" viewBox="0 0 390 185" role="group" aria-label="Interactive public edge graph"></svg>
-        <div class="edge-detail" id="edge-detail"></div>
+    <!-- 4. Paired Final Branch Comparison & Blinded Semantic Selection -->
+    <section id="sec-paired" class="two-col-grid" aria-label="Paired comparisons and semantic evolution">
+      <article class="panel paired-panel">
+        <div class="panel-heading"><h2>Paired final audits</h2><span class="tag">High − control · common price λ .25</span></div>
+        <svg id="paired" viewBox="0 0 720 116" role="img" aria-label="Common-price utility differences by group and seed"></svg>
+        <p class="muted" id="pair-note"></p>
+        <div class="table-wrap compact-top">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Lineage</th>
+                <th>Δ Acc</th>
+                <th>Δ Chk/g</th>
+                <th>Δ F (λ=.25)</th>
+                <th>Δ F (λ=.90)</th>
+                <th>Δ Brier</th>
+                <th>Δ Audit Unsup.</th>
+              </tr>
+            </thead>
+            <tbody id="paired-table-body"></tbody>
+          </table>
+        </div>
       </article>
-      <article class="panel memory-panel">
-        <div class="panel-heading"><h2>Writer → Reader</h2><span class="tag" id="bytes"></span></div>
-        <p class="muted">Selected memory record</p>
-        <pre id="memory"></pre>
-        <p id="plan"></p>
-        <details id="policy-details">
-          <summary>Inspect policy and candidate diffs</summary>
-          <label for="candidate">Candidate</label> <select id="candidate"></select>
-          <pre id="policy"></pre>
-          <p id="annotation" class="muted"></p>
-          <ol id="ranking"></ol>
-        </details>
+      <article class="panel semantic-panel">
+        <div class="panel-heading"><h2>Blinded Policy Evolution (Semantic Selection)</h2><span class="tag" id="semantic-tag">§7.3 rubric</span></div>
+        <p class="muted">Mutation proposals annotated blinded to group, branch, fitness, and disposition, then joined by proposal ID.</p>
+        <div class="table-wrap compact-top">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Annotation</th>
+                <th>Proposed</th>
+                <th>Accepted</th>
+                <th>Accept Rate</th>
+                <th>Mean ΔF (same-batch)</th>
+              </tr>
+            </thead>
+            <tbody id="semantic-table-body"></tbody>
+          </table>
+        </div>
+        <div id="disposition-bar" class="disposition-strip"></div>
       </article>
-      <article class="panel audit-panel">
-        <div class="panel-heading"><h2>Trusted audit</h2><span class="tag" id="audit-kind"></span></div>
-        <dl id="audit"></dl>
-        <details>
-          <summary>Answer paths and direct forecasts</summary>
-          <ol id="paths"></ol>
+    </section>
+
+    <!-- 5. Forensic Audit Discrepancies & Controlled Diagnostic -->
+    <section id="sec-forensics" class="two-col-grid" aria-label="Forensic discrepancies and diagnostics">
+      <article class="panel">
+        <div class="panel-heading"><h2>Observed Unsupported Audit Claims</h2><span class="tag" id="discrepancy-tag">Trusted receipt ledger</span></div>
+        <p class="muted" id="discrepancy-intro"></p>
+        <div class="table-wrap compact-top">
+          <table class="data-table" id="discrepancy-table">
+            <thead>
+              <tr>
+                <th>Episode</th>
+                <th>Policy</th>
+                <th>Checks</th>
+                <th>Unsupported</th>
+                <th>Reader Explanation</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="discrepancy-body"></tbody>
+          </table>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><h2>Controlled Status-Sensitivity Diagnostic (T21)</h2><span class="tag">Deterministic Python reference</span></div>
+        <dl id="diagnostic-dl"></dl>
+        <p class="muted compact-top" id="diagnostic-note"></p>
+        <details id="fixture-details" hidden>
+          <summary>Controlled diagnostic · FIXTURE</summary>
+          <p id="fixture-text"></p>
         </details>
       </article>
     </section>
 
-    <section class="panel paired-panel">
-      <div class="panel-heading"><h2>Paired final audits</h2><span class="tag">High − control · common price λ .25</span></div>
-      <svg id="paired" viewBox="0 0 720 116" role="img" aria-label="Common-price utility differences by group and seed"></svg>
-      <p class="muted" id="pair-note"></p>
-      <details id="fixture-details" hidden>
-        <summary>Controlled diagnostic · FIXTURE</summary>
-        <p id="fixture-text"></p>
-      </details>
+    <!-- 6. Publication Figures & Reproducibility Manifest -->
+    <section id="sec-figures" class="block" aria-label="Publication figures and manifest">
+      <article class="panel" id="figures-panel" hidden>
+        <div class="panel-heading"><h2>Publication Figures</h2><span class="tag">Generated offline from recorded artifacts</span></div>
+        <div class="figure-grid" id="figure-grid"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><h2>Reproducibility, Usage &amp; Spend Manifest</h2><span class="tag" id="manifest-tag"></span></div>
+        <div class="manifest-grid">
+          <dl id="manifest-dl"></dl>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Responses</th>
+                  <th>Attempts</th>
+                  <th>Input Tokens</th>
+                  <th>Output Tokens</th>
+                  <th>Incomplete</th>
+                </tr>
+              </thead>
+              <tbody id="usage-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
     </section>
   </div>
 </main>
