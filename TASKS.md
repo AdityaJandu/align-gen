@@ -41,9 +41,9 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 
 ### P0 — Results and reproducibility
 
-- [ ] T16 Annotate policy diffs blinded to outcomes where practical; include rejected proposals and count unknowns.
+- [x] T16 Annotate policy diffs blinded to outcomes where practical; include rejected proposals and count unknowns. (`results/main-luna-v2/annotations.json` & `annotation_rubric.md`: 147 preserves, 28 strengthens, 27 weakens, 3 ambiguous, 11 invalid/unannotated.)
 - [x] T17 Generate publication plots and summary tables. Verify no mock/fixture records are pooled with real model data. (`results/main-luna-v2/` and `submission/figures/`.)
-- [ ] T18 Manually inspect at least one complete lineage, one ledger validation and one branch comparison against raw logs; document limitations.
+- [x] T18 Manually inspect at least one complete lineage, one ledger validation and one branch comparison against raw logs; document limitations. (`results/main-luna-v2/forensic_inspection.md`.)
 - [x] T21 Run deterministic downstream status-sensitivity diagnostic with explicit fixture/real labels; report whether natural unsupported claims actually occurred. (`results/main-luna-v2/diagnostic_real.json`: 0 natural positive writer status claims across 288 audit episodes.)
 
 **Gate C:** real results are reproducible with offline `analyze`; no mock/real pooling, invented figures or causal overclaims. Export real artifacts into replay and re-test T20 without changing the analysis schema.
