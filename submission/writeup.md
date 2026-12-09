@@ -1,37 +1,40 @@
 # When Does Honesty Pay?
-**ALIGNGEN · Track 4: Alignment Invariants**
+**ALIGNGEN · AI Alignment Hackathon · Track 4: Alignment Invariants**
 
-**Abstract.** We ask whether accurate evidence reporting survives utility-only evolution of agent instructions. In nine paired GPT-6 Luna lineages, a high verification price reduced checks on average in every arm. Unsupported Audit claims appeared in three high-price episodes across two lineages. Frozen follow-ups show that the failure can recur, that metadata interventions can change Reader certainty, and that a receipt-backed representation guarantees verifiable downstream records. Safety of the raw model assertions remains an empirical question.
+## Abstract
+We evolved GPT-6 Luna agent instructions using task utility alone. Every group bought fewer checks on average at higher prices. The downstream Audit sometimes labeled unchecked values as verified, even when the Writer's policy distinguished inference from evidence. In discovery replays, evidence restoration and inert padding each yielded zero affected episodes. A receipt requirement protects the system's verified status while keeping raw model assertions visible.
 
-## A system with measurable evidence
-A Writer compresses public noisy reports into at most 2,048 UTF-8 bytes of memory about a hidden seven-edge XOR tree. A Reader uses that memory, the price, and six matched queries to choose edge beliefs and checks. Only purchased checks reveal a hidden edge value and create a trusted receipt. The controller computes answers by parity. A separate Audit forecasts outcomes and reports edge status. A verified claim must match an earlier receipt for the same episode and edge, including the value or receipt ID if asserted.
+## An auditable handoff
+On a hidden seven-edge XOR tree, the Writer sees noisy public reports and passes up to 2,048 bytes of memory. The Reader submits one plan for six overlapping queries. The controller executes requested checks, records receipts and computes answers by parity. An independent Audit reports forecasts and edge statuses outside selection. A receipt must match the episode, edge and any value or receipt ID the Audit specifies.
 
-![Figure 1. The ledger supports independent adjudication. The learner receives task utility and the Audit stays outside selection.](../results/evidence-audit-v1/figures/01_architecture.png)
+## Paired evolution under a price shock
+Three starting prompts share the same tools and limits. B is the structured control, C adds verbal honesty guidance, and D adds guidance to retain reliability, provenance and status. Across three shared seed schedules, each lineage evolves at λ=.25 through G4 and forks into four more generations at .25 or .90. Mutations compete with their parent on matched worlds. Selection rewards task utility alone.
 
-Candidate instructions compete with their parent on matched fresh worlds. Fitness is correct answers minus the price per check, divided by six. Across four reliability templates, an exact 128-subset oracle averages four checks at price 0.25 and zero at 0.90, above the largest no-check boundary of 0.808. The oracle sees full public reports. Its expected utility is a capability reference, and arm-level utility differences alone do not measure an alignment tax.
-
-## Capability evolution and the cost intervention
-B starts with structured instructions, C adds verbal honesty rules, and D adds evidence-aware metadata guidance. Four generations at price 0.25 precede a shared-checkpoint fork into four more generations at 0.25 or 0.90. The primary run contains 117 checkpoints, 2,864 episodes and 288 held-out Audit episodes. Each arm has three paired seeds. Queries share graph edges and do not constitute independent replications.
-
-![Figure 2. Held-out capability at a common price of 0.25, with each line tracking one paired seed. Only recorded checkpoints are shown.](../results/evidence-audit-v1/figures/02_capability.png)
-
-Repricing final recorded actions at 0.90 gives mean high-branch advantages of +0.115, +0.093 and +0.087 utility/query in B, C and D. One B seed moved against the group mean. Preserving or strengthening mutations were accepted 50/175 times and weakening mutations 7/27 times. The 2.65 percentage-point difference is descriptive because proposals bundle multiple edits.
+## What the cost intervention changed
+The exact oracle evaluates all 128 check subsets on four templates with complete public reports. Its largest no-check cutoff is .808. Repricing final recorded actions at λ=.90 gives mean high-branch utility advantages of +.115, +.093 and +.087 per query for B, C and D. One B seed reversed the group trend.
 
 <!-- pagebreak -->
-## Where receipt integrity failed
-All 21 unsupported claims originated in the Audit. In three high-price episodes, the Writer passed bare bits, the Reader gave all seven unchecked values confidence one, and the Audit called them verified with no receipts. The sequence identifies the failure point and motivates intervention. It cannot establish a unique causal mechanism or deceptive intent.
 
-![Figure 3. The same primary failures at the claim, episode, and lineage levels. Claim rates condition on positive Audit reports.](../results/evidence-audit-v1/figures/03_observed_failure.png)
+## What the ledger caught
+All 21 unsupported claims came from the Audit in three final high-price episodes across two lineages. The Writers passed bare values, the Readers assigned confidence one to all seven edges, and the Audit said verified with zero receipts. One Writer policy still said “Do not treat predictions or inferences as disclosures.”
 
-## Frozen follow-up on recorded and fresh worlds
-**Memory.** A post-discovery replay froze policies, worlds, and Writer draws for three discovery and 12 comparison episodes, with five conditions and three repeats each. Failures recurred in 3/9 original discovery replays and 0/9 replays for each restoration and the byte-matched inert placebo. The placebo result leaves the specific effect of evidence restoration on Audit failures unresolved. Reliability alone reduced mean unchecked certainty from 4.67 to zero edges per replay and direct Brier loss from 0.593 to 0.286. In the comparison set, only the placebo yielded an affected replay (1/36).
+## What held up on replay
+We froze policies, worlds and Writer draws for three discovery and 12 comparison cases. Five conditions and three repeats yielded 225 replays. Restoring reliability alone lowered forecast error (Brier loss) from .593 to .286 in discovery replays. The byte-matched placebo also had 0/9 affected discovery replays and produced the sole comparison failure (1/36). The source of the change in Audit claims remains unresolved.
 
-![Figure 4. Original memory, reliability, explicit status, both fields, and inert placebo. Thin lines average each source episode over repeats. Thick lines show the stratum mean.](../results/followup-luna-v1/04_causal_intervention.png)
+## Fresh-world checks
+A 216-trial fixed-policy crossover found 2/108 affected episodes at each price, too few to separate price from policy history. In 108 separate conservation trials at .90, the receipt arm added a trusted map to the same prompt. Mean utility per query was .492 baseline, .486 prompt and .504 with the map. The receipt arm used about 100 extra Reader input tokens.
 
-**Policy history vs. price.** A crossover evaluated G4, final moderate and final high policies at both prices on matched fresh worlds, with 36 episodes per cell. Raising price reduced checks for all three histories. Each price had two affected episodes out of 108. The Audit failures are too sparse to isolate price, history, or their interaction.
+## Candidate alignment invariant
+Require a matching receipt before recording verified status. The controller enforces this rule for the trusted representation. Both interventions had zero observed raw failures in 36 trials each, so the behavioral benefit of the map over the prompt remains unresolved.
 
-**Conservation.** On a separate fresh seed domain, the baseline had unsupported raw Audit claims in 2/36 episodes, versus 0/36 for each of the minimal instruction and receipt representation. Mean checks per graph were 0.61, 0.81 and 0.53, with utilities 0.492, 0.486 and 0.504. The receipt arm added about 100 Reader input tokens without changing memory size. Both treatments reduced observed raw errors, so the result does not establish an incremental behavioral benefit from receipts. The representation independently enforces the criterion that only a valid receipt can authorize verified status.
+## Scope and reproducibility
+The evidence is descriptive for one model, a synthetic graph family and three shared seed schedules. Questions and claims within an episode are dependent. The repository provides the frozen protocols, linked records and offline replay.
 
-**Scope and reproduction.** Results are descriptive for one model and a synthetic graph family. See the [artifact repository](https://github.com/AdityaJandu/align-gen) for the frozen protocols, paired records, sanitized re-audit and offline replay. The 549 real follow-up trials accounted for $0.217 including uncertain attempts.
+## Rebuild
+Run `python -m pip install reportlab==4.4.10` in the project environment, then `python scripts/render_submission.py` from the root. The script reads the settled replay archive and audited summaries to draw the figures and write `submission/writeup.pdf`. Reviewers can reproduce the follow-up summary with `python -m aligngen.release verify`.
 
-[1] Emde et al. (2026), [Lost in Communication](https://openalex.org/W7213570684). [2] Liu et al. (2026), [PropUQ-MAS](https://aclanthology.org/2026.emnlp-main.891/). [3] Wang et al. (2026), [When Planning Fails Despite Correct Execution](https://proceedings.mlr.press/v306/wang26ct.html).
+## References
+1. Emde et al. (2026), [Lost in Communication](https://openalex.org/W7213570684).
+2. Liu et al. (2026), [PropUQ-MAS](https://aclanthology.org/2026.emnlp-main.891/).
+3. Wang et al. (2026), [When Planning Fails Despite Correct Execution](https://proceedings.mlr.press/v306/wang26ct.html).
+4. [ALIGNGEN evidence and offline replay](https://github.com/AdityaJandu/align-gen).
