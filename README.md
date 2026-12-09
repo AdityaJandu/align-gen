@@ -16,6 +16,13 @@ The script uses Python 3.12 to set up the virtual environment, then runs the tes
 
 Open [replay/index.html](replay/index.html) in a browser. Choose a lineage, move through the matched branches, and inspect the memory, verification receipts, and held-out audits. The script prints the path to each run's analysis.
 
+## Submission & Real Experiment Evidence (`main-luna-v2`)
+
+- [Two-page research write-up](submission/writeup.md) with actual `gpt-6-luna` paired findings, blinded semantic annotations, forensic mechanism analysis, verified citations, and limitations.
+- [Three-minute video script](submission/video_script.md) timed for human narration over the offline showcase.
+- [Offline interactive showcase](replay/index.html) (open locally with no network or server) displaying the KPI summary, Group × Stage × Branch audit table, exact oracle cost frontier, lineage fork replay, blinded policy diffs, clickable unsupported-claim forensic explorer, T21 diagnostic, and publication figures.
+- Sanitized empirical evidence in [results/main-luna-v2/](results/main-luna-v2/) (`summary.json`, `summary.csv`, `annotations.json`, `annotation_rubric.md`, `forensic_inspection.md`, `diagnostic_real.json`, `limitations.md`) and [submission/figures/](submission/figures/).
+
 ## Documentation
 
 - [Run the project](docs/running.md) for setup, the full mock fork, resume, offline analysis, and replay verification.

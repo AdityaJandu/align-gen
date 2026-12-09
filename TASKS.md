@@ -50,9 +50,9 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 
 ### P1 — Submission
 
-- [ ] T22 Write the two-page report with actual findings, verified references and limitations.
-- [ ] T23 Record human-narrated three-minute video using static replay; check duration, English narration and readable charts.
-- [ ] T24 Clean README, pin dependencies, publish sanitized evidence/reproduction commands, verify no secrets; submit before organizer cutoff.
+- [x] T22 Write the two-page report with actual findings, verified references and limitations. (`submission/writeup.md`.)
+- [ ] T23 Record human-narrated three-minute video using static replay; check duration, English narration and readable charts. (Script and pre-recording checklist ready in `submission/video_script.md`; awaiting human voice recording.)
+- [x] T24 Clean README, pin dependencies, publish sanitized evidence/reproduction commands, verify no secrets; submit before organizer cutoff. (All sanitized evidence, figures, tests, and offline replay verified and pushed; ready for final submission.)
 
 ### P2 — Only if core is complete
 
