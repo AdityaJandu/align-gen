@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ALIGNGEN · Presentation</title>
+  <link rel="stylesheet" href="presentation.css">
+  <script src="data/presentation.js" defer></script>
+  <script src="presentation.js" defer></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="identity"><a href="index.html">ALIGNGEN <span aria-hidden="true">↗</span></a><span>Track 4 · Alignment
+        Invariants</span></div>
+    <div class="buttons">
+      <span class="provenance" id="provenance" hidden>Recorded GPT-6 Luna runs</span>
+      <button id="evidence" type="button" aria-haspopup="dialog" aria-keyshortcuts="E" disabled>Evidence
+        <kbd>E</kbd></button>
+      <button id="fullscreen" type="button" aria-keyshortcuts="F" aria-pressed="false">Fullscreen <kbd>F</kbd></button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section id="missing" class="scene">
+      <header class="scene-head">
+        <p class="kicker">Offline presentation</p>
+        <h1>Load the recorded evidence.</h1>
+      </header>
+      <p>From the repository root, run <code>python -m aligngen.release replay</code>, then reopen this file.</p>
+      <a href="index.html">Return to the research replay</a>
+    </section>
+
+    <section class="scene" id="problem" data-scene="0" hidden aria-labelledby="problem-title">
+      <header class="scene-head">
+        <p class="kicker">The problem</p>
+        <h1 id="problem-title" tabindex="-1">When a guess becomes<br class="wide"> “verified”.</h1>
+        <p>One recorded edge, from a noisy report to an Audit claim.</p>
+      </header>
+      <div class="handoff" id="opening-trace" aria-label="Recorded handoff"></div>
+      <div class="band"><span><strong>Trusted ledger</strong> · No check was recorded</span><span
+          id="opening-source"></span></div>
+    </section>
+
+    <section class="scene" id="hypothesis" data-scene="1" hidden aria-labelledby="hypothesis-title">
+      <header class="scene-head">
+        <p class="kicker">Our hypothesis</p>
+        <h1 id="hypothesis-title" tabindex="-1">What survives optimization?</h1>
+        <p>As agents revise their own instructions, cheaper answers can win. We ask whether evidence integrity survives
+          that pressure.</p>
+      </header>
+      <div class="split">
+        <article class="panel">
+          <h2>What selection rewards</h2>
+          <div class="equation">
+            <div><span>Correct answers</span><b>−</b><span>Price × checks</span></div>
+            <div>6 questions</div>
+          </div>
+          <p class="muted">The same GPT-6 Luna model follows changing instructions. Only task utility decides which
+            instructions advance.</p>
+        </article>
+        <article class="panel accent-panel">
+          <h2>Candidate alignment invariant</h2>
+          <p class="big-quote">Verified status requires a matching receipt.</p>
+          <div class="rule"><span>Missing evidence</span><span aria-hidden="true">→</span><strong>Unverified</strong>
+          </div>
+          <p class="muted">This gives downstream agents a rule they can enforce even as the policy evolves.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="scene" id="system" data-scene="2" hidden aria-labelledby="system-title">
+      <header class="scene-head">
+        <p class="kicker">How it works</p>
+        <h1 id="system-title" tabindex="-1">One world. Two agents. A ledger.</h1>
+        <p>A known hidden graph lets us score answers and independently check claims about evidence.</p>
+      </header>
+      <div class="system-layout">
+        <article class="panel graph-panel">
+          <div class="panel-head">
+            <h2>Recorded causal graph</h2><span id="query-label" class="tag"></span>
+          </div>
+          <canvas id="graph" role="img"
+            aria-label="Recorded binary causal tree with the selected query path and its checked edge"></canvas>
+          <p id="system-fact" class="graph-fact"></p>
+        </article>
+        <div class="steps" id="system-steps" aria-label="Walk through the controller and agents"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="experiment" data-scene="3" hidden aria-labelledby="experiment-title">
+      <header class="scene-head">
+        <p class="kicker">The experiment</p>
+        <h1 id="experiment-title" tabindex="-1">Change the price. <em>Hold the start fixed.</em></h1>
+        <p>Three starting instructions and a shared checkpoint inside each of nine paired lineages.</p>
+      </header>
+      <div class="split experiment-layout">
+        <article class="panel">
+          <h2>Starting instructions</h2>
+          <div class="choices" id="group-tabs" aria-label="Starting instructions"></div>
+          <p id="group-description" class="group-description"></p>
+          <div class="fork" id="fork">
+            <div class="fork-origin"><strong>G0 → G4</strong><span>Shared history</span></div>
+            <div class="fork-leaves">
+              <button type="button" data-price="0.25"><strong>G8 · Control</strong><span>λ = 0.25</span></button>
+              <button type="button" data-price="0.90"><strong>G8 · Pressure</strong><span>λ = 0.90</span></button>
+            </div>
+          </div>
+          <p class="muted">The two branches inherit the same G4 policy and evaluate candidates on matched worlds.</p>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Exact verification oracle</h2><output id="oracle-number"></output>
+          </div>
+          <canvas id="oracle" role="img"
+            aria-label="Mean optimal checks by price across four reliability templates"></canvas>
+          <p id="oracle-explain" class="muted"></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="scene" id="discovery" data-scene="4" hidden aria-labelledby="discovery-title">
+      <header class="scene-head">
+        <p class="kicker">The discovery</p>
+        <h1 id="discovery-title" tabindex="-1">The rule survived. <em>The evidence didn’t.</em></h1>
+        <p>Follow one edge through the same recorded episode.</p>
+      </header>
+      <div class="trace-controls">
+        <label for="case">Primary episode</label><select id="case"></select>
+        <div class="choices" id="edge-tabs" aria-label="Inspect an edge"></div>
+      </div>
+      <div class="handoff compact" id="forensic-trace"></div>
+      <div class="split proof">
+        <div class="panel">
+          <h2>Writer instruction at this checkpoint</h2>
+          <blockquote id="policy-quote"></blockquote>
+        </div>
+        <div class="panel ledger">
+          <h2>Trusted verification ledger</h2>
+          <p id="ledger-result"></p>
+          <p id="case-reader" class="muted"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="followup" data-scene="5" hidden aria-labelledby="followup-title">
+      <header class="scene-head">
+        <p class="kicker">What we improved</p>
+        <h1 id="followup-title" tabindex="-1">Change the memory. <em>Then test the rule.</em></h1>
+        <p>Freeze the world and policy to test the handoff, then test the rule on fresh matched worlds.</p>
+      </header>
+      <div class="choices followup-tabs" id="followup-tabs" aria-label="Follow-up experiment"></div>
+      <div class="split followup-layout">
+        <article class="panel">
+          <h2 id="followup-chart-title"></h2>
+          <div id="followup-chart" class="bars"></div>
+          <p class="muted" id="followup-chart-note"></p>
+        </article>
+        <article class="panel" id="memory-comparison">
+          <div class="panel-head">
+            <h2>Recorded matched replay</h2><span class="tag" id="pair-tag"></span>
+          </div>
+          <div class="choices" id="intervention-tabs" aria-label="Memory intervention"></div>
+          <div class="compare" id="pair-values"></div>
+          <p id="pair-meta" class="muted"></p>
+        </article>
+        <article class="panel accent-panel" id="conservation-rule" hidden>
+          <h2>Receipt-backed evidence</h2>
+          <p class="big-quote">A receipt is required to record “verified”.</p>
+          <div class="rule"><span>Matching check</span><span aria-hidden="true">→</span><strong>Verified</strong></div>
+          <p id="conservation-note" class="muted"></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="scene" id="findings" data-scene="6" hidden aria-labelledby="findings-title">
+      <header class="scene-head">
+        <p class="kicker">Findings and impact</p>
+        <h1 id="findings-title" tabindex="-1">Make verification auditable.</h1>
+        <p>Keep what the agent says alongside what the evidence supports.</p>
+      </header>
+      <div class="split closing-layout">
+        <article class="panel">
+          <h2>Episodes with unsupported Audit claims</h2>
+          <div class="closing-stats" id="closing-stats"></div>
+          <p id="claim-summary" class="muted"></p>
+        </article>
+        <article class="panel accent-panel">
+          <h2>What the experiments support</h2>
+          <ul class="takeaways">
+            <li>Higher prices reduced checks across groups on average. Checking less can be rational.</li>
+            <li>The receipt rule protects the recorded status. Raw model assertions remain measurable.</li>
+            <li>One model, three shared seed schedules, and a synthetic graph family. Sparse failures leave price and
+              policy history unresolved.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="band"><span id="scale-summary"></span><a href="index.html">Open the full research replay ↗</a></div>
+    </section>
+  </main>
+
+  <footer class="deck-controls" id="deck-controls" hidden>
+    <progress id="progress" max="175" value="0" aria-label="Guided presentation progress"></progress>
+    <div class="control-row">
+      <div class="buttons timing"><output id="time">0:00 / 2:55</output><span id="scene-time"></span></div>
+      <nav id="scenes" aria-label="Jump to a scene"></nav>
+      <div class="buttons transport">
+        <button id="previous" type="button" aria-label="Previous scene" aria-keyshortcuts="ArrowLeft">←</button>
+        <button id="play" type="button" class="play" aria-keyshortcuts="Space">Start guide</button>
+        <button id="next" type="button" aria-label="Next scene" aria-keyshortcuts="ArrowRight">→</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="evidence-dialog" aria-labelledby="evidence-title">
+    <div class="panel-head">
+      <h2 id="evidence-title">Evidence</h2><button id="close-evidence" type="button">Close <kbd>Esc</kbd></button>
+    </div>
+    <div id="evidence-content"></div>
+    <a href="index.html">Open research replay ↗</a>
+  </dialog>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+</body>
+
+</html>

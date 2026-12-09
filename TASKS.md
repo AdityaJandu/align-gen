@@ -84,3 +84,10 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 Evidence audit and scope exceptions are recorded in [the audit report](results/evidence-audit-v1/README.md). The fourth related-work title awaits an authoritative source.
 
 Mock gate verified with 549 core trials, 108 unseen-template trials, 27 unit tests, byte-identical interrupted/resumed records, and offline Chrome verification at desktop and mobile widths. The three core modules subsequently ran under explicit approval. Reported follow-up findings come from the completed real run.
+
+## Hackathon Presentation Mode
+
+- [x] P01 Bind a seven-scene narrative to the settled primary audit, original episode records, exact oracle, and three real follow-up modules.
+- [x] P02 Add offline fullscreen presentation, a 2:55 guide, keyboard navigation, interactive evidence, and the recording materials.
+- [x] P03 Verify the seven-scene guide and forensic controls in offline Chrome at 1440×900 and 1920×1080. Confirm the original real replay, narrow layout, reduced motion, and fullscreen fallback.
+- [ ] P04 Human team member records the narrated demo and checks the delivery requirements.

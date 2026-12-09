@@ -18,6 +18,7 @@ Open [replay/index.html](replay/index.html) in a browser. Choose a lineage, move
 
 ## Submission and real evidence
 
+- [Presentation Mode recording guide](PRESENTATION_GUIDE.md) and [2:55 narration](submission/presentation_narration.md). Run `python -m aligngen.release replay`, then open the [offline presentation](replay/presentation.html).
 - [Two-page submission PDF](submission/writeup.pdf) and [editable paper](submission/writeup.md) with the primary results and real follow-up findings.
 - [Three-minute video script](submission/video_script.md) timed for human narration over the offline showcase.
 - Run `python -m aligngen.release replay` and open the printed path for the real offline showcase. Run `python -m aligngen.release verify` to independently recompute the follow-up summary from the sanitized records. Both commands run without inference.

@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from .config import ROOT, canonical, digest
 from .evidence_audit import require
 from .followup_analysis import analyze
+from .presentation_export import write_presentation
 from .storage import Store, atomic_text, read_json, write_json
 
 RESULTS = ROOT / "results/followup-luna-v1"
@@ -96,12 +97,14 @@ def restore_replay(source, output):
     require(data["runs"][0]["data_kind"] == "real" and data["counterfactual"]["data_kind"] == "real",
             "Submission replay must use recorded real runs")
     replay_data = output / "data"
-    for filename in ("index.html", "styles.css", "app.js"):
+    for filename in ("index.html", "styles.css", "app.js",
+                     "presentation.html", "presentation.css", "presentation.js"):
         src = ROOT / "replay" / filename
         if src.resolve() != (output / filename).resolve():
             output.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, output / filename)
     atomic_text(replay_data / "bundle.js", f"window.ALIGNGEN_DATA = {canonical(data)};\n")
+    write_presentation(data, output)
     for figure in data["runs"][0]["figures"]:
         source = ROOT / "submission/figures" / Path(figure).name
         target = output / figure
