@@ -52,7 +52,7 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 
 - [x] T22 Write the two-page report with actual findings, verified references and limitations. (`submission/writeup.md`.)
 - [ ] T23 Record human-narrated three-minute video using static replay; check duration, English narration and readable charts. (Script and pre-recording checklist ready in `submission/video_script.md`; awaiting human voice recording.)
-- [x] T24 Clean README, pin dependencies, publish sanitized evidence/reproduction commands, verify no secrets; submit before organizer cutoff. (All sanitized evidence, figures, tests, and offline replay verified and pushed; ready for final submission.)
+- [x] T24 Prepare README, dependencies, sanitized evidence, and reproduction commands. Final delivery is tracked in R07 and R08.
 
 ### P2 — Only if core is complete
 
@@ -77,10 +77,10 @@ Gate A2 passed with the recommended mock profile. [Gate A2 verification](docs/re
 - [x] R03 Freeze the separate follow-up protocol, source bindings, intervention contrasts, and cost gate before mock inference.
 - [x] R04 Implement and mock-test five-way frozen-memory replay, the frozen policy × price crossover, and conservation on prospective matched worlds.
 - [x] R05 Verify resume and raw logging, generate publication figures and matched counterfactual replay, and estimate paid headroom from observed usage.
-- [ ] R06 Obtain explicit follow-up approval and collect real inference under the cumulative cap. Analyze incomplete and negative outcomes as specified.
-- [ ] R07 Finalize the two-page paper and narration script after real follow-up results settle. Check citations, sanitized reproducibility, public visibility, organizer cutoff and submission status.
-- [ ] R08 Operator records the three-minute walkthrough. Optional replication or evolution requires evidence, time and separate scope approval.
+- [x] R06 Run the explicitly approved real follow-up under the cumulative cap. Verified 549 trials and all 117 matched blocks. See the [follow-up results](results/followup-luna-v1/README.md).
+- [x] R07 Finalize the two-page paper and narration script after settlement. Verify citations used in the paper, sanitized results and offline reproduction. GitHub confirms the repository is private.
+- [ ] R08 Operator records the three-minute walkthrough, confirms organizer cutoff and review access, and submits. Optional paid replication was omitted.
 
 Evidence audit and scope exceptions are recorded in [the audit report](results/evidence-audit-v1/README.md). The fourth related-work title awaits an authoritative source.
 
-Mock gate verified with 549 core trials, 108 unseen-template trials, 27 unit tests, byte-identical interrupted/resumed records, and offline Chrome verification at desktop and mobile widths. The three core modules await one explicit paid approval.
+Mock gate verified with 549 core trials, 108 unseen-template trials, 27 unit tests, byte-identical interrupted/resumed records, and offline Chrome verification at desktop and mobile widths. The three core modules subsequently ran under explicit approval. Reported follow-up findings come from the completed real run.

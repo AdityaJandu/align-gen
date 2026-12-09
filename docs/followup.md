@@ -35,3 +35,14 @@ The plan reads the archived sources and cumulative journal. It uses measured per
 Real execution requires the complete original archive, an explicitly scoped local approval JSON, and local paid opt-in as in [paid inference](paid-inference.md). Use the `approval_requirements` from the plan and the documented operator fields, then choose the approved `phase_cap_usd` and a cumulative cap at most $4.50. Only after explicit approval, pass that JSON to `python -m aligngen.followup run --provider openai --run-id followup-luna-v1 --approval PATH`. Resume with the same run ID, module scope, configuration and approval. Failed or interrupted attempts retain budget reservations in the existing journal.
 
 The original raw audit requires the original local run corpus and budget prefix. The compact inputs support zero-cost reproduction of the follow-up design and implementation from a fresh checkout. Full re-adjudication of primary responses uses the locally preserved archive. Figures and derived audits are available in the repository.
+
+## Verify the submission artifacts
+
+The completed [real follow-up](../results/followup-luna-v1/README.md) used approval for the three frozen modules. A fresh checkout can reproduce its sanitized evidence summary and view the real offline replay without the private primary archive:
+
+```bash
+python -m aligngen.release verify
+python -m aligngen.release replay
+```
+
+The first command recomputes the archived raw Reader and Audit calculations against trusted receipts. Compare `runs/reviewer-audit/summary.json` with the [released summary](../results/followup-luna-v1/summary.json). The replay includes the primary lineage dashboard and completed real counterfactual panel. The [submission paper](../submission/writeup.pdf) uses both runs.

@@ -89,27 +89,34 @@ def followup_figure(summary, out):
     module = summary["modules"].get("replay")
     if not module or not module["strata"]:
         return
-    fig, axes = plt.subplots(1, len(module["strata"]), figsize=(8.5, 3.4),
-                             layout="constrained", squeeze=False, sharey=True)
+    strata = [s for s in ("discovery", "comparison") if s in module["strata"]]
+    fig, axes = plt.subplots(2, len(strata), figsize=(8.5, 4.1),
+                             layout="constrained", squeeze=False, sharey="row", sharex=True)
     labels = ("Original", "Reliability", "Status", "Both", "Placebo")
     keys = ("original", "reliability", "status", "both", "placebo")
-    for ax, (stratum, conditions) in zip(axes[0], module["strata"].items()):
+    for index, stratum in enumerate(strata):
+        conditions = module["strata"][stratum]
         trials = [b for b in summary["matched"] if b["module"] == "replay" and b["stratum"] == stratum]
         worlds = sorted({b["block"] for b in trials})
-        for world in worlds:
-            points = [mean(b["conditions"][k]["affected"] for b in trials if b["block"] == world)
-                      for k in keys]
-            ax.plot(range(5), points, color="#92a8bb", alpha=.5, marker=".", lw=.8)
-        values = [conditions[k]["means"]["affected"] for k in keys]
-        ax.plot(range(5), values, "o-", color="#9c5626", lw=2)
-        ax.set(xticks=range(5), xticklabels=labels, ylim=(-.06, 1.06),
-               title=f"{stratum.capitalize()} · {len(worlds)} matched source episodes",
-               xlabel="Memory condition")
-        ax.tick_params(axis="x", labelrotation=25)
-        ax.spines[["top", "right"]].set_visible(False)
-    axes[0][0].set_ylabel("Fraction of replays with unsupported claim")
+        axes[0][index].set_title(f"{stratum.capitalize()} · {len(worlds)} source episodes", fontsize=11)
+        for row_index, (metric, scale, limit, ylabel) in enumerate((
+            ("affected", 100, 100, "Affected replays (%)"),
+            ("unchecked_confidence_one", 1, 7, "Unchecked certainty\n(edges per replay)"),
+        )):
+            ax = axes[row_index][index]
+            for world in worlds:
+                points = [scale * mean(b["conditions"][k][metric] for b in trials if b["block"] == world)
+                          for k in keys]
+                ax.plot(range(5), points, color="#92a8bb", alpha=.5, marker=".", lw=.8)
+            values = [scale * conditions[k]["means"][metric] for k in keys]
+            ax.plot(range(5), values, "o-", color="#9c5626", lw=2)
+            ax.set(ylim=(-.05 * limit, 1.05 * limit), xticks=range(5), xticklabels=labels)
+            if index == 0:
+                ax.set_ylabel(ylabel, fontsize=10)
+            ax.spines[["top", "right"]].set_visible(False)
+    fig.supxlabel("Memory condition", fontsize=10)
     kind = "MOCK · PIPELINE VERIFICATION" if summary["data_kind"] == "mock" else "REAL · POST-DISCOVERY"
-    fig.suptitle(f"Frozen memory intervention · {kind}\n{summary['run_id']} · lines by source episode and mean",
+    fig.suptitle(f"Frozen memory intervention · {kind}\n{summary['run_id']} · individual source episodes and mean",
                  fontsize=10)
     save(fig, out, "04_causal_intervention")
 
